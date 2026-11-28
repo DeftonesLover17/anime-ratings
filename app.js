@@ -757,6 +757,10 @@ class AppState {
                     renderComments(anime);
                     renderAnimeHistory(anime);
                     // Update breakdown list
+                    const episodeChartHost = document.getElementById('av-episode-chart');
+                    if (episodeChartHost) {
+                        projectUI.renderEpisodeChart(episodeChartHost, anime, this.currentFriendId !== getLoggedInProfileId());
+                    }
                     const breakdownContainer = document.getElementById('detail-ratings-breakdown');
                     if (breakdownContainer) {
                         renderDetailRatingsBreakdown(breakdownContainer, anime, this.friends);
@@ -3464,6 +3468,10 @@ function startApp() {
                 if (anime) {
                     renderComments(anime);
                     // Update breakdown list
+                    const episodeChartHost = document.getElementById('av-episode-chart');
+                    if (episodeChartHost) {
+                        projectUI.renderEpisodeChart(episodeChartHost, anime, state.currentFriendId !== getLoggedInProfileId());
+                    }
                     const breakdownContainer = document.getElementById('detail-ratings-breakdown');
                     if (breakdownContainer) {
                         renderDetailRatingsBreakdown(breakdownContainer, anime, state.friends);
@@ -4731,6 +4739,9 @@ function renderAnimeDetailBody(anime) {
         const percentage = maxEps > 0 ? (myEpsWatched / maxEps) * 100 : 0;
         progressFill.style.width = `${percentage}%`;
     }
+
+    const episodeChartHost = document.getElementById('av-episode-chart');
+    if (episodeChartHost) projectUI.renderEpisodeChart(episodeChartHost, anime, isReadOnly);
 
     const workbench = document.getElementById('av-rating-workbench');
     if (workbench) projectUI.renderWorkbench(workbench, anime, isReadOnly);

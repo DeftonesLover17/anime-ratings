@@ -1,0 +1,713 @@
+/* ==========================================================================
+   ANIVØID / Thermal Filmstrip — Horizontal Episode Ratings Strip (Awwwards)
+   Zero magnetism. Strict Swiss grid alignment anchored to the poster baseline.
+   ========================================================================== */
+
+:root {
+    --score-perfect: #f4cf6a;
+    --score-perfect-glow: rgb(244 207 106 / .28);
+}
+
+:root[data-color-scheme="light"] {
+    --score-perfect: #9a6400;
+    --score-perfect-glow: rgb(154 100 0 / .16);
+}
+
+/* Spatial Architecture: Anchor horizontal strip into the open hero canvas beside the poster */
+.av-detail-header:has(.av-episode-chart-slot:not([hidden])) {
+    grid-template-rows: auto 1fr;
+    row-gap: clamp(12px, 1.4vw, 20px);
+}
+
+.av-detail-header:has(.av-episode-chart-slot:not([hidden])) .av-detail-cover {
+    grid-row: 1 / span 2;
+    align-self: start;
+}
+
+.av-episode-chart-slot {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    align-self: end;
+    min-width: 0;
+    width: 100%;
+}
+
+.av-episode-chart-slot[hidden] {
+    display: none !important;
+}
+
+.av-ep-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, var(--av-line) 72%, transparent);
+    min-width: 0;
+}
+
+/* Editorial Header Bar */
+.av-ep-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    min-height: 34px;
+}
+
+.av-ep-heading-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.av-ep-eyebrow {
+    font-family: var(--av-body);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--av-ink);
+    white-space: nowrap;
+}
+
+.av-ep-divider {
+    width: 1px;
+    height: 11px;
+    background: color-mix(in srgb, var(--av-line) 85%, transparent);
+    flex-shrink: 0;
+}
+
+.av-ep-meta {
+    font-family: var(--av-body);
+    font-size: 11px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--av-muted) 78%, transparent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.av-ep-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+/* Overflow Pager (Only rendered when episodes exceed hero capacity) */
+.av-ep-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.av-ep-pager[hidden] {
+    display: none !important;
+}
+
+.av-ep-page-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--av-line) 85%, transparent);
+    background: color-mix(in srgb, var(--av-surface) 55%, transparent);
+    color: var(--av-ink);
+    cursor: pointer;
+    transition: border-color 0.2s var(--av-ease), background-color 0.2s var(--av-ease), color 0.2s ease, opacity 0.2s ease;
+}
+
+.av-ep-page-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.av-ep-page-btn:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--av-ink) 55%, transparent);
+    background: color-mix(in srgb, var(--av-ink) 8%, var(--av-surface));
+}
+
+.av-ep-page-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.av-ep-page-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    color: color-mix(in srgb, var(--av-muted) 82%, transparent);
+    padding-inline: 4px;
+    white-space: nowrap;
+}
+
+/* Dual Selection Segmented Toggle (Sliding Mechanical Detent — Zero Magnetism) */
+.av-ep-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--av-line) 85%, transparent);
+    background: color-mix(in srgb, var(--av-surface) 52%, transparent);
+    isolation: isolate;
+}
+
+.av-ep-toggle-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 0;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--av-ink) 12%, var(--av-surface));
+    border: 1px solid color-mix(in srgb, var(--av-ink) 20%, transparent);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: transform 0.28s var(--av-ease), width 0.28s var(--av-ease), opacity 0.2s ease;
+}
+
+:root[data-color-scheme="light"] .av-ep-toggle-thumb {
+    background: #ffffff;
+    border-color: rgba(25, 36, 30, 0.14);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+}
+
+.av-ep-toggle-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    max-width: 175px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: color-mix(in srgb, var(--av-muted) 75%, transparent);
+    font-family: var(--av-body);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.av-ep-toggle-btn:hover {
+    color: var(--av-ink);
+}
+
+.av-ep-toggle-btn.is-active {
+    color: var(--av-ink);
+    font-weight: 600;
+}
+
+/* Horizontal Thermal Filmstrip Grid */
+.av-ep-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--ep-cols, 12), minmax(0, 1fr));
+    gap: 6px;
+    min-width: 0;
+}
+
+.av-ep-grid[data-capped="true"] {
+    grid-template-columns: repeat(var(--ep-cols, 6), minmax(54px, 78px));
+}
+
+.av-ep-grid[data-density="double"] {
+    gap: 5px;
+}
+
+.av-ep-grid[data-density="triple"] {
+    gap: 4px;
+}
+
+/* Individual Thermal Filmstrip Cell */
+.av-ep-cell {
+    --ep-tone-color: var(--score-neutral);
+    --ep-tone-glow: var(--score-neutral-glow);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    min-width: 0;
+    height: 60px;
+    padding: 8px 6px 7px;
+    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--av-line) 60%, transparent);
+    background: color-mix(in srgb, var(--av-surface) 44%, transparent);
+    color: var(--av-ink);
+    text-align: left;
+    overflow: hidden;
+    isolation: isolate;
+    cursor: pointer;
+    transition:
+        transform 0.24s var(--av-ease),
+        border-color 0.22s var(--av-ease),
+        background-color 0.24s var(--av-ease),
+        box-shadow 0.24s var(--av-ease),
+        opacity 0.22s var(--av-ease);
+}
+
+.av-ep-grid[data-density="double"] .av-ep-cell {
+    height: 52px;
+    padding: 6px 5px 6px;
+}
+
+.av-ep-grid[data-density="triple"] .av-ep-cell {
+    height: 46px;
+    padding: 5px 5px 5px;
+}
+
+/* Tone mapping: 4 existing site bands + exclusive Perfect 10 */
+.av-ep-cell[data-tone="high"] {
+    --ep-tone-color: var(--score-high);
+    --ep-tone-glow: var(--score-high-glow);
+}
+
+.av-ep-cell[data-tone="good"] {
+    --ep-tone-color: var(--score-good);
+    --ep-tone-glow: var(--score-good-glow);
+}
+
+.av-ep-cell[data-tone="mid"] {
+    --ep-tone-color: var(--score-mid);
+    --ep-tone-glow: var(--score-mid-glow);
+}
+
+.av-ep-cell[data-tone="low"] {
+    --ep-tone-color: var(--score-low);
+    --ep-tone-glow: var(--score-low-glow);
+}
+
+.av-ep-cell[data-tone="perfect"] {
+    --ep-tone-color: var(--score-perfect);
+    --ep-tone-glow: var(--score-perfect-glow);
+}
+
+/* Rated Cell Translucent Chromatic Body */
+.av-ep-cell[data-rated="true"] {
+    border-color: color-mix(in srgb, var(--ep-tone-color) 30%, color-mix(in srgb, var(--av-line) 70%, transparent));
+    background: color-mix(in srgb, var(--ep-tone-color) 10%, color-mix(in srgb, var(--av-surface) 64%, transparent));
+}
+
+:root[data-color-scheme="light"] .av-ep-cell[data-rated="true"] {
+    background: color-mix(in srgb, var(--ep-tone-color) 9%, var(--av-surface));
+    border-color: color-mix(in srgb, var(--ep-tone-color) 28%, var(--av-line));
+}
+
+/* Exclusive Perfect 10 Editorial Highlight */
+.av-ep-cell[data-tone="perfect"] {
+    border-color: color-mix(in srgb, var(--score-perfect) 58%, transparent);
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--score-perfect) 19%, var(--av-surface)),
+        color-mix(in srgb, var(--score-perfect) 9%, var(--av-surface))
+    );
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--score-perfect) 35%, transparent),
+        0 4px 16px -8px var(--score-perfect-glow);
+}
+
+/* Top Chromatic Hairline (2.5px — TVCharts scannability in Swiss dress) */
+.av-ep-cell-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: transparent;
+    z-index: 2;
+    transition: background-color 0.25s var(--av-ease), height 0.22s var(--av-ease);
+}
+
+.av-ep-cell[data-rated="true"] .av-ep-cell-bar {
+    background: var(--ep-tone-color);
+}
+
+.av-ep-cell[data-tone="perfect"] .av-ep-cell-bar {
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--score-perfect) 75%, #fff),
+        var(--score-perfect),
+        color-mix(in srgb, var(--score-perfect) 75%, #fff)
+    );
+}
+
+/* Proportional Micro-Wave Fill (Velvety thermal silhouette confined below the E01 header — never strikes through digits) */
+.av-ep-cell-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--ep-ratio, 0) * (100% - 21px));
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--ep-tone-color) 28%, transparent) 0%,
+        color-mix(in srgb, var(--ep-tone-color) 11%, transparent) 72%,
+        transparent 100%
+    );
+    z-index: 0;
+    pointer-events: none;
+    transform-origin: bottom center;
+    transition: height 0.36s var(--av-ease), opacity 0.25s ease;
+}
+
+.av-ep-grid[data-density="triple"] .av-ep-cell-wave {
+    height: calc(var(--ep-ratio, 0) * (100% - 17px));
+}
+
+.av-ep-cell[data-rated="false"] .av-ep-cell-wave {
+    opacity: 0;
+}
+
+.av-ep-cell[data-tone="perfect"] .av-ep-cell-wave {
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--score-perfect) 34%, transparent) 0%,
+        color-mix(in srgb, var(--score-perfect) 14%, transparent) 76%,
+        transparent 100%
+    );
+}
+
+/* Cell Content Layers */
+.av-ep-cell-head {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    line-height: 1;
+}
+
+.av-ep-cell-num {
+    font-family: var(--av-body);
+    font-size: 9px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--av-muted) 68%, transparent);
+    transition: color 0.2s ease;
+}
+
+.av-ep-cell-star {
+    font-size: 8.5px;
+    line-height: 1;
+    color: var(--score-perfect);
+}
+
+.av-ep-cell-seen {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--av-accent) 72%, transparent);
+    flex-shrink: 0;
+}
+
+.av-ep-cell-score {
+    position: relative;
+    z-index: 2;
+    font-family: var(--av-body);
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: color-mix(in srgb, var(--av-muted) 45%, transparent);
+    transition: color 0.2s ease;
+}
+
+.av-ep-grid[data-density="double"] .av-ep-cell-score {
+    font-size: 14.5px;
+}
+
+.av-ep-grid[data-density="triple"] .av-ep-cell-score {
+    font-size: 13.5px;
+}
+
+.av-ep-cell[data-rated="true"] .av-ep-cell-score {
+    color: var(--ep-tone-color);
+}
+
+/* Selected Episode Marker (Subtle editorial cue synced with Workbench without competing with rated cells) */
+.av-ep-cell.is-selected {
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--av-accent) 85%, transparent);
+}
+
+.av-ep-cell.is-selected .av-ep-cell-num {
+    color: var(--av-ink);
+    font-weight: 600;
+}
+
+/* Awwwards Hover & Editorial Focus Dimming (Fine Pointer Only — Zero Magnetism) */
+@media (hover: hover) and (pointer: fine) {
+    .av-ep-grid:has(.av-ep-cell:hover) .av-ep-cell:not(:hover) {
+        opacity: 0.54;
+    }
+
+    .av-ep-cell:hover {
+        transform: translateY(-2px);
+        opacity: 1;
+        z-index: 3;
+    }
+
+    .av-ep-cell[data-rated="true"]:hover {
+        border-color: color-mix(in srgb, var(--ep-tone-color) 82%, var(--av-ink));
+        background: color-mix(in srgb, var(--ep-tone-color) 18%, color-mix(in srgb, var(--av-surface) 70%, transparent));
+        box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--ep-tone-color) 62%, #000);
+    }
+
+    .av-ep-cell[data-rated="false"]:hover {
+        border-color: color-mix(in srgb, var(--av-accent) 72%, var(--av-line));
+        background: color-mix(in srgb, var(--av-ink) 6%, var(--av-surface));
+    }
+
+    .av-ep-cell:hover .av-ep-cell-num {
+        color: var(--av-ink);
+    }
+}
+
+.av-ep-cell:focus-visible {
+    outline: 2px solid var(--av-accent);
+    outline-offset: 2px;
+    z-index: 4;
+}
+
+.av-ep-cell:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Subtle Stagger Cascade on Mode / Page Switch */
+@keyframes avEpCellWaveIn {
+    0% {
+        opacity: 0.35;
+        transform: translateY(3px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.av-ep-grid.is-switching .av-ep-cell {
+    animation: avEpCellWaveIn 0.24s var(--av-ease) both;
+    animation-delay: var(--ep-delay, 0ms);
+}
+
+/* Editorial Inspection Footer (Fixed single-line telemetry, zero layout shift) */
+.av-ep-inspect {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-height: 20px;
+    font-family: var(--av-body);
+    font-size: 11px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--av-muted) 76%, transparent);
+    transition: color 0.18s ease;
+}
+
+.av-ep-inspect[data-active="true"] {
+    color: var(--av-ink);
+}
+
+.av-ep-inspect-ep {
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--av-ink);
+}
+
+.av-ep-inspect-primary {
+    font-weight: 500;
+    color: var(--av-ink);
+}
+
+.av-ep-inspect-primary b {
+    font-weight: 700;
+}
+
+.av-ep-inspect-primary em {
+    font-style: normal;
+    color: color-mix(in srgb, var(--av-muted) 78%, transparent);
+}
+
+.av-ep-inspect-primary[data-tone="perfect"] b { color: var(--score-perfect); }
+.av-ep-inspect-primary[data-tone="high"] b { color: var(--score-high); }
+.av-ep-inspect-primary[data-tone="good"] b { color: var(--score-good); }
+.av-ep-inspect-primary[data-tone="mid"] b { color: var(--score-mid); }
+.av-ep-inspect-primary[data-tone="low"] b { color: var(--score-low); }
+
+.av-ep-inspect-secondary {
+    color: color-mix(in srgb, var(--av-muted) 80%, transparent);
+}
+
+.av-ep-inspect-secondary b {
+    color: var(--av-ink);
+    font-weight: 600;
+}
+
+.av-ep-inspect-perfect {
+    color: var(--score-perfect);
+    font-weight: 600;
+}
+
+.av-ep-inspect-muted {
+    color: color-mix(in srgb, var(--av-muted) 76%, transparent);
+}
+
+.av-ep-inspect-muted b {
+    color: var(--av-ink);
+    font-weight: 600;
+}
+
+.av-ep-inspect-hint {
+    color: color-mix(in srgb, var(--av-muted) 56%, transparent);
+}
+
+.av-ep-inspect-sep {
+    color: color-mix(in srgb, var(--av-line) 95%, transparent);
+}
+
+/* Laptop / Compact Desktop (1025px–1440px) */
+@media (min-width: 1101px) and (max-width: 1440px) {
+    .av-ep-strip {
+        gap: 10px;
+        padding-top: 14px;
+    }
+
+    .av-ep-cell {
+        height: 54px;
+        padding: 6px 5px 6px;
+    }
+
+    .av-ep-grid[data-density="double"] .av-ep-cell {
+        height: 48px;
+        padding: 5px 4px 5px;
+    }
+
+    .av-ep-grid[data-density="triple"] .av-ep-cell {
+        height: 44px;
+        padding: 4px 4px 4px;
+    }
+
+    .av-ep-cell-score {
+        font-size: 14.5px;
+    }
+
+    .av-ep-grid[data-density="double"] .av-ep-cell-score {
+        font-size: 13.5px;
+    }
+
+    .av-ep-grid[data-density="triple"] .av-ep-cell-score {
+        font-size: 12.5px;
+    }
+}
+
+/* Tablet (<= 1100px): Full-width editorial strip below header */
+@media (max-width: 1100px) {
+    .av-detail-header:has(.av-episode-chart-slot:not([hidden])) {
+        grid-template-rows: auto;
+        row-gap: 24px;
+    }
+
+    .av-detail-header:has(.av-episode-chart-slot:not([hidden])) .av-detail-cover {
+        grid-row: auto;
+    }
+
+    .av-episode-chart-slot {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        align-self: stretch;
+    }
+}
+
+/* Mobile (<= 760px): Crisp 6-column touch-first composition (targets >= 44x44px) */
+@media (max-width: 760px) {
+    .av-ep-strip {
+        gap: 10px;
+        padding-top: 16px;
+    }
+
+    .av-ep-header {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .av-ep-controls {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+    }
+
+    .av-ep-toggle {
+        flex: 1 1 auto;
+        justify-content: stretch;
+    }
+
+    .av-ep-toggle-btn {
+        flex: 1 1 0;
+        max-width: none;
+        min-height: 44px;
+        font-size: 11px;
+        padding: 6px 10px;
+    }
+
+    .av-ep-page-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .av-ep-grid,
+    .av-ep-grid[data-capped="true"] {
+        grid-template-columns: repeat(var(--ep-cols, 6), minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .av-ep-cell,
+    .av-ep-grid[data-density="compact"] .av-ep-cell {
+        height: 52px;
+        min-height: 48px;
+        padding: 6px 5px 6px;
+    }
+
+    .av-ep-cell-num {
+        font-size: 8.5px;
+    }
+
+    .av-ep-cell-score,
+    .av-ep-grid[data-density="compact"] .av-ep-cell-score {
+        font-size: 14px;
+    }
+
+    .av-ep-inspect {
+        font-size: 10.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .av-ep-toggle-thumb,
+    .av-ep-cell,
+    .av-ep-cell-wave,
+    .av-ep-cell-bar {
+        transition: none !important;
+        animation: none !important;
+    }
+}

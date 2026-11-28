@@ -195,6 +195,24 @@ function createProjectAdapter(project, site) {
             const node = document.getElementById('group-stat-' + suffix);
             if (node) node.textContent = stats[key] || 0;
         });
+        const chartHost = document.getElementById('av-episode-chart');
+        if (chartHost) {
+            renderEpisodeChart(chartHost, anime, state.currentFriendId !== viewer());
+        }
+    }
+
+    function renderEpisodeChart(host, anime, readOnly) {
+        const id = anime.id,
+            profileId = state.currentFriendId || '';
+        const isOwnProfile = Boolean(profileId) && profileId === viewer();
+        site.renderEpisodeChart(host, {
+            anime,
+            getAnime: () => animeById(id) || anime,
+            profileId,
+            profileName: userName(profileId),
+            isOwnProfile,
+            readOnly: readOnly ?? !isOwnProfile,
+        });
     }
 
     function renderWorkbench(host, anime, readOnly) {
@@ -314,6 +332,7 @@ function createProjectAdapter(project, site) {
         renderStudios,
         renderCredit,
         refreshNumbers,
+        renderEpisodeChart,
         renderWorkbench,
         renderConversation,
     };

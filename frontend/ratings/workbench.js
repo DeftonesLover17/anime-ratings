@@ -664,6 +664,10 @@ function createWorkbench(host, initialModel, shared) {
     model.selected?.(selected);
     return {
         identity,
+        selectEpisode(episode, animate = true) {
+            if (disposed) return;
+            select(episode, animate);
+        },
         update(nextModel) {
             model = nextModel;
             refreshRail();
