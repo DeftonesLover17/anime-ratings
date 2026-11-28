@@ -37,6 +37,8 @@ npm start
 | `frontend/site/anime-title.js` | Renderização do título/logo por versão, com fallback e cancelamento ao navegar. |
 | `frontend/ratings/model.js` | Parsing decimal, seleção e paginação de episódios; funções puras. |
 | `frontend/ratings/workbench.js` | Editor real de notas, progresso, rascunhos, salvamento, desfazer e repetição de sincronização. |
+| `frontend/ratings/episode-chart-model.js` | Cálculo puro da faixa horizontal de notas por episódio (perfil visitado e média geral, destaque exclusivo para nota 10 e layout adaptativo). |
+| `frontend/ratings/episode-chart.js` e `.css` | Faixa horizontal Thermal Filmstrip no cabeçalho da obra, com alternância entre perfil e média geral e sincronização com o editor. |
 | `frontend/community/` | Composição e leitura de reviews/comentários, contexto de episódio, spoilers, respostas, edição e curtidas. |
 | `frontend/account/` | Gaveta da conta, seleção de avaliador e transições interrompíveis de abertura, fechamento e passagem às ações existentes. |
 | `frontend/account/session.js` | Logout confirmado pela API, limpeza de cache privado e confirmação de e-mail por prova do servidor. |

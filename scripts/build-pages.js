@@ -50,6 +50,7 @@ async function build() {
         'frontend/account/welcome-email.css',
         'frontend/account/design-update.css',
         'frontend/ratings/ratings.css',
+        'frontend/ratings/episode-chart.css',
         'frontend/community/community.css',
         'frontend/site/motion.css'
     ];

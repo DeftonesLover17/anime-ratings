@@ -3,6 +3,7 @@ const studios = require('./studios');
 const { createScenes } = require('./scenes');
 const { createNavigation } = require('./navigation');
 const { createWorkbench } = require('../ratings/workbench');
+const { createEpisodeChart } = require('../ratings/episode-chart');
 const { createConversation } = require('../community/conversation');
 const { createProjectAdapter } = require('./project-adapter');
 const { mountDetailShell } = require('./detail-shell');
@@ -12,9 +13,10 @@ function createSite(browser, animate) {
     const scenes = createScenes(browser, animate);
     const navigation = createNavigation(browser, scenes);
     const revealCleanups = new WeakMap();
-    const ratingState = { drafts: new Map(), selections: new Map(), animate };
+    const ratingState = { drafts: new Map(), selections: new Map(), animate, chartMode: '' };
     const textDrafts = new Map();
     let workbench;
+    let episodeChart;
     let conversation;
     let conversationModel;
     let selectedEpisode = 1;
@@ -107,6 +109,9 @@ function createSite(browser, animate) {
             ...model,
             selected(episode) {
                 selectedEpisode = episode;
+                if (episodeChart && episodeChart.identity.startsWith(model.anime.id + ':')) {
+                    episodeChart.setActiveEpisode(episode);
+                }
                 if (
                     conversation &&
                     conversationModel?.animeId === model.anime.id
@@ -125,6 +130,41 @@ function createSite(browser, animate) {
         }
         workbench?.destroy();
         workbench = createWorkbench(host, augmented, ratingState);
+    }
+
+    function scrollToNotesSection() {
+        const target = browser.document.getElementById('av-notes');
+        if (!target) return;
+        const reduced = browser.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        if (browser.lenis && !reduced) {
+            try {
+                browser.lenis.scrollTo(target, { offset: -72, duration: 0.95 });
+                return;
+            } catch (_) {}
+        }
+        target.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+    }
+
+    function renderEpisodeChart(host, model) {
+        if (!host) return;
+        const identity = model.anime.id + ':' + (model.profileId || '');
+        const augmented = {
+            ...model,
+            selectedEpisode,
+            onSelectEpisode(episode) {
+                selectedEpisode = episode;
+                if (workbench && workbench.identity.startsWith(model.anime.id + ':')) {
+                    workbench.selectEpisode(episode, true);
+                }
+                scrollToNotesSection();
+            },
+        };
+        if (episodeChart?.identity === identity) {
+            episodeChart.update(augmented);
+            return;
+        }
+        episodeChart?.destroy();
+        episodeChart = createEpisodeChart(host, augmented, ratingState);
     }
 
     function renderConversation(host, model) {
@@ -167,6 +207,7 @@ function createSite(browser, animate) {
         },
         renderCredit: studios.renderCredit,
         renderWorkbench,
+        renderEpisodeChart,
         renderConversation,
         connect(project) {
             viewerId = project.viewerId;
