@@ -85,3 +85,9 @@ test('portuguese anime season queries expand and prioritize season titles', asyn
     await [...timers.values()].find(t => t.delay === 450).handler();
     assert.ok(searches.some(url => url.includes('oshi%20no%20ko%20Season%202') || url.includes('oshi+no+ko+Season+2')));
 });
+
+test('catalog search prioritizes MyAnimeList official artwork over Kitsu for identical titles', () => {
+    const malEntry = { mal_id: 64459, title: 'Fool Night', title_english: 'Fool Night', score: 8.0 };
+    const kitsuEntry = { mal_id: 'kitsu_50792', title: 'Fool Night', title_english: 'Fool Night', score: 8.0, isKitsu: true };
+    assert.ok(scoreAnimeRelevance(malEntry, 'Fool Night') > scoreAnimeRelevance(kitsuEntry, 'Fool Night'));
+});

@@ -70,6 +70,12 @@ function scoreAnimeRelevance(anime, rawQuery) {
         pts += Math.min(25, Number(anime.score) * 2.5);
     }
 
+    // Prefer official MyAnimeList entries over Kitsu fallbacks because MAL
+    // consistently keeps updated key visuals (with official title logos) and studio credits.
+    if (!anime.isKitsu) {
+        pts += 80;
+    }
+
     return pts;
 }
 
@@ -432,7 +438,7 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
         ];
 
         const fetchAnimeMAL = async (query) => {
-            const response = await fetchWithTimeout(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=12`, 3000);
+            const response = await fetchWithTimeout(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=12`, 6500);
             if (!response.ok) throw new Error('API request failed');
             const json = await response.json();
             const list = json.data || [];
@@ -446,7 +452,7 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
         };
 
         const fetchAnimeMALById = async (malId) => {
-            const response = await fetchWithTimeout(`https://api.jikan.moe/v4/anime/${malId}`, 2800);
+            const response = await fetchWithTimeout(`https://api.jikan.moe/v4/anime/${malId}`, 5500);
             if (!response.ok) throw new Error('API request failed');
             const json = await response.json();
             const anime = json.data || null;
@@ -541,14 +547,21 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
         const searchAnimeMAL = async (query) => {
             try {
                 const seen = new Set();
+                const malTitles = new Set();
                 const mergedResults = [];
+                const titleKeysFor = (anime) => [anime?.title_english, anime?.title, anime?.title_japanese]
+                    .map(normalizeAnimeSearchText)
+                    .filter(Boolean);
                 const addResult = (anime) => {
                     if (!anime) return;
                     const key = anime.mal_id || anime.kitsuId || `${anime.title}-${anime.title_english}`;
-                    if (!seen.has(key)) {
-                        seen.add(key);
-                        mergedResults.push(anime);
+                    if (seen.has(key)) return;
+                    if (anime.isKitsu && titleKeysFor(anime).some(t => malTitles.has(t))) return;
+                    seen.add(key);
+                    if (!anime.isKitsu) {
+                        titleKeysFor(anime).forEach(t => malTitles.add(t));
                     }
+                    mergedResults.push(anime);
                 };
 
                 // 1. Instant match from verified canonical catalog
