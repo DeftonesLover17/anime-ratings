@@ -188,7 +188,7 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-hero-art { position: relative; align-self: center; padding: 0 12px 35px; min-width: 0; }
 .av-art-frame { position: relative; width: min(100%,385px); margin: auto; }
 .av-art-frame a { display: block; position: relative; overflow: hidden; background: var(--av-surface); }
-.av-art-frame img { display: block; width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; transition: transform .7s var(--av-ease); }
+.av-art-frame img { display: block; width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; object-position: center top; transition: transform .7s var(--av-ease); }
 .av-art-corner { position: absolute; top: -27px; left: -22px; color: var(--av-accent); font-size: 36px; line-height: 1; }
 .av-art-index { position: absolute; right: -24px; bottom: 8px; writing-mode: vertical-rl; font-size: 9px; letter-spacing: .16em; color: var(--av-muted); }
 .av-next-work { display: none !important; }
@@ -222,7 +222,7 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-anime-card { min-width: 0; color: var(--av-ink); content-visibility: auto; contain-intrinsic-size: auto 560px; }
 .av-card-poster { display: block; position: relative; overflow: hidden; background: var(--av-surface); aspect-ratio: 2/3; }
 .av-card-poster::before { content: 'ANIVØID'; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--av-display); color: var(--av-muted); font-size: 20px; }
-.av-card-poster img { display: block; width: 100%; height: 100%; object-fit: cover; position: relative; transition: transform .65s var(--av-ease); }
+.av-card-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; position: relative; transition: transform .65s var(--av-ease); }
 .av-card-position { display: none !important; }
 .av-card-invitation { display: flex; justify-content: space-between; align-items: center; position: absolute; left: 0; right: 0; bottom: 0; padding: 17px; background: #f1f0e8; color: #1d271c; font-size: 12px; transform: translateY(102%); transition: transform .4s var(--av-ease); }
 .av-card-invitation svg { width: 22px; height: 22px; }
@@ -807,7 +807,7 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-detail-nav a { display: inline-flex; min-height: 44px; align-items: center; color: var(--av-muted); }
 .av-detail-header { display: grid; grid-template-columns: minmax(180px,.65fr) minmax(0,1.8fr) minmax(180px,220px); gap: clamp(24px,4.5vw,64px); position: relative; align-items: start; }
 .av-detail-cover { position: relative; overflow: hidden; }
-.av-detail-cover img { width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; }
+.av-detail-cover img { width: 100%; height: auto; aspect-ratio: 5/7; object-fit: cover; object-position: center top; }
 .av-detail-title-block { min-width: 0; }
 .av-detail-title-block > .av-eyebrow { display: flex; gap: 17px; flex-wrap: wrap; }
 .av-app #detail-title { font: 600 clamp(44px,6.3vw,96px)/1.15 var(--av-display); letter-spacing: -.045em; text-wrap: balance; margin: 22px 0 18px; padding-bottom: 0.16em; overflow-wrap: anywhere; overflow: visible; color: var(--av-ink) !important; font-feature-settings: "ss04" 1; }
