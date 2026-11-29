@@ -1,10 +1,11 @@
 function createD1EmailStore({ getDb, ensureStorage }) {
+    const schemaStatements = [
+        'CREATE TABLE IF NOT EXISTS email_verifications (token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL UNIQUE, email TEXT NOT NULL, expires_at INTEGER NOT NULL)'
+    ];
     async function initialize(db) {
-        await db
-            .prepare(
-                'CREATE TABLE IF NOT EXISTS email_verifications (token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL UNIQUE, email TEXT NOT NULL, expires_at INTEGER NOT NULL)'
-            )
-            .run();
+        for (const sql of schemaStatements) {
+            await db.prepare(sql).run();
+        }
     }
     async function save(env, record) {
         await ensureStorage(env);
@@ -41,6 +42,6 @@ function createD1EmailStore({ getDb, ensureStorage }) {
             .bind(hash)
             .run();
     }
-    return { initialize, save, consume, remove };
+    return { schemaStatements, initialize, save, consume, remove };
 }
 module.exports = { createD1EmailStore };

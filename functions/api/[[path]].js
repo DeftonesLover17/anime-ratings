@@ -22,7 +22,10 @@ const consumeRateLimit = d1RateTools.createD1RateLimiter();
 const { API_LIMITS } = rateTools;
 const { mergeClientState, snapshotError } = syncTools;
 const { parseStoredState } = stateIntegrity;
-const storageReady = new WeakMap();
+// Track initialized D1 bindings as plain membership only — never cache a
+// Promise across requests, because Cloudflare Workers forbids cross-request
+// Promise resolution (handle_cross_request_promise_resolution).
+const storageReady = new WeakSet();
 const REQUEST_LIMITS = Symbol('requestRateLimits');
 const RECOVERY_DEFER = Symbol('recoveryDelivery');
 
@@ -44,9 +47,21 @@ const DEFAULT_STATE = {
     activities: []
 };
 
-function corsHeaders() {
+function resolveOrigin(origin) {
+    if (!origin || typeof origin !== 'string') return DEFAULT_ALLOWED_ORIGIN;
+    const trimmed = origin.trim();
+    if (/^https:\/\/([a-z0-9-]+\.)?anime-ratings\.pages\.dev$/i.test(trimmed)) return trimmed;
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)) return trimmed;
+    return DEFAULT_ALLOWED_ORIGIN;
+}
+
+function corsHeaders(requestOrOrigin = null) {
+    const originStr = typeof requestOrOrigin === 'string'
+        ? requestOrOrigin
+        : requestOrOrigin?.headers?.get('Origin');
+    const origin = resolveOrigin(originStr);
     return {
-        'Access-Control-Allow-Origin': DEFAULT_ALLOWED_ORIGIN,
+        'Access-Control-Allow-Origin': origin,
         'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'X-Requested-With,content-type,Authorization',
         'Access-Control-Allow-Credentials': 'true',
@@ -650,28 +665,35 @@ function getDb(env) {
 
 async function ensureStorage(env) {
     const db = getDb(env);
-    if (!storageReady.has(db)) {
-        const ready = initializeStorage(env).catch(error => { storageReady.delete(db); throw error; });
-        storageReady.set(db, ready);
-    }
-    return storageReady.get(db);
+    if (storageReady.has(db)) return;
+    await initializeStorage(env);
+    storageReady.add(db);
 }
 
 async function initializeStorage(env) {
     const db = getDb(env);
-    await db.prepare('CREATE TABLE IF NOT EXISTS app_state (id TEXT PRIMARY KEY, state TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)').run();
-    await db.prepare('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT NOT NULL, expires_at INTEGER NOT NULL)').run();
-    await sessionStore.initialize(db);
-    await emailStore.initialize(db);
-    await recoveryStore.initialize(db);
-    await db.prepare('CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)').run();
-    await db.prepare('CREATE TABLE IF NOT EXISTS state_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reason TEXT NOT NULL, state TEXT NOT NULL)').run();
-    await db.prepare('CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions (expires_at)').run();
-    await db.prepare('CREATE INDEX IF NOT EXISTS idx_rate_limits_reset_at ON rate_limits (reset_at)').run();
-    await db.prepare('CREATE INDEX IF NOT EXISTS idx_state_backups_created_at ON state_backups (created_at)').run();
-    await db.prepare(
-        "INSERT INTO app_state (id, state, updated_at) VALUES ('main', ?1, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING"
-    ).bind(JSON.stringify(sanitizeStateForStorage(clone(DEFAULT_STATE)))).run();
+    const statements = [
+        db.prepare('CREATE TABLE IF NOT EXISTS app_state (id TEXT PRIMARY KEY, state TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)'),
+        db.prepare('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT NOT NULL, expires_at INTEGER NOT NULL)'),
+        ...sessionStore.schemaStatements.map(sql => db.prepare(sql)),
+        ...emailStore.schemaStatements.map(sql => db.prepare(sql)),
+        ...recoveryStore.schemaStatements.map(sql => db.prepare(sql)),
+        db.prepare('CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)'),
+        db.prepare('CREATE TABLE IF NOT EXISTS state_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reason TEXT NOT NULL, state TEXT NOT NULL)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions (expires_at)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_rate_limits_reset_at ON rate_limits (reset_at)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_state_backups_created_at ON state_backups (created_at)'),
+        db.prepare(
+            "INSERT INTO app_state (id, state, updated_at) VALUES ('main', ?1, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING"
+        ).bind(JSON.stringify(sanitizeStateForStorage(clone(DEFAULT_STATE))))
+    ];
+    if (typeof db.batch === 'function') {
+        await db.batch(statements);
+        return;
+    }
+    for (const statement of statements) {
+        await statement.run();
+    }
 }
 
 async function pruneBackups(env) {
@@ -1724,7 +1746,7 @@ async function route(request, env) {
 
     if (request.method === 'OPTIONS') return new Response(null, {
         status: 204,
-        headers: corsHeaders()
+        headers: corsHeaders(request)
     });
 
     if (path === '/api/health' && request.method === 'GET') {
@@ -1785,6 +1807,15 @@ async function route(request, env) {
 }
 
 export async function onRequest(context) {
+    const applyCors = (response) => {
+        try {
+            const origin = resolveOrigin(context.request.headers.get('Origin'));
+            response.headers.set('Access-Control-Allow-Origin', origin);
+            response.headers.set('Access-Control-Allow-Credentials', 'true');
+            response.headers.set('Vary', 'Origin');
+        } catch (_) {}
+        return response;
+    };
     try {
         const env = {
             RECOVERY_EMAIL_PROVIDER: context.env.RECOVERY_EMAIL_PROVIDER || (context.env.EMAILJS_PRIVATE_KEY ? 'emailjs' : undefined),
@@ -1796,20 +1827,20 @@ export async function onRequest(context) {
             [RECOVERY_DEFER]: context.waitUntil ? task => context.waitUntil(task) : null
         };
         for (let attempt = 0; attempt < 3; attempt++) {
-            try { return await route(context.request.clone(), env); }
+            try { return applyCors(await route(context.request.clone(), env)); }
             catch (error) { if (error.code !== 'STATE_CONFLICT') throw error; }
         }
-        return json({ error: 'Os dados mudaram durante a gravacao. Tente salvar novamente.', code: 'STATE_CONFLICT' }, 409, { 'Retry-After': '1' });
+        return applyCors(json({ error: 'Os dados mudaram durante a gravacao. Tente salvar novamente.', code: 'STATE_CONFLICT' }, 409, { 'Retry-After': '1' }));
     } catch (err) {
-        if (err instanceof security.SecurityError) return json({ error: err.message, code: err.code }, err.status);
+        if (err instanceof security.SecurityError) return applyCors(json({ error: err.message, code: err.code }, err.status));
         if (String(err && err.message) === 'missing_d1_binding') {
-            return json({
+            return applyCors(json({
                 ok: false,
                 error: 'missing_d1_binding',
                 message: 'Configure um binding D1 chamado ANIVOID_DB no Cloudflare Pages.'
-            }, 503);
+            }, 503));
         }
         console.error('Unhandled API error', err);
-        return json({ error: 'Internal Server Error' }, 500);
+        return applyCors(json({ error: 'Internal Server Error' }, 500));
     }
 }
