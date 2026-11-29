@@ -22,7 +22,10 @@ const consumeRateLimit = d1RateTools.createD1RateLimiter();
 const { API_LIMITS } = rateTools;
 const { mergeClientState, snapshotError } = syncTools;
 const { parseStoredState } = stateIntegrity;
-const storageReady = new WeakMap();
+// Track initialized D1 bindings as plain membership only — never cache a
+// Promise across requests, because Cloudflare Workers forbids cross-request
+// Promise resolution (handle_cross_request_promise_resolution).
+const storageReady = new WeakSet();
 const REQUEST_LIMITS = Symbol('requestRateLimits');
 const RECOVERY_DEFER = Symbol('recoveryDelivery');
 
@@ -662,28 +665,35 @@ function getDb(env) {
 
 async function ensureStorage(env) {
     const db = getDb(env);
-    if (!storageReady.has(db)) {
-        const ready = initializeStorage(env).catch(error => { storageReady.delete(db); throw error; });
-        storageReady.set(db, ready);
-    }
-    return storageReady.get(db);
+    if (storageReady.has(db)) return;
+    await initializeStorage(env);
+    storageReady.add(db);
 }
 
 async function initializeStorage(env) {
     const db = getDb(env);
-    await db.prepare('CREATE TABLE IF NOT EXISTS app_state (id TEXT PRIMARY KEY, state TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)').run();
-    await db.prepare('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT NOT NULL, expires_at INTEGER NOT NULL)').run();
-    await sessionStore.initialize(db);
-    await emailStore.initialize(db);
-    await recoveryStore.initialize(db);
-    await db.prepare('CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)').run();
-    await db.prepare('CREATE TABLE IF NOT EXISTS state_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reason TEXT NOT NULL, state TEXT NOT NULL)').run();
-    await db.prepare('CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions (expires_at)').run();
-    await db.prepare('CREATE INDEX IF NOT EXISTS idx_rate_limits_reset_at ON rate_limits (reset_at)').run();
-    await db.prepare('CREATE INDEX IF NOT EXISTS idx_state_backups_created_at ON state_backups (created_at)').run();
-    await db.prepare(
-        "INSERT INTO app_state (id, state, updated_at) VALUES ('main', ?1, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING"
-    ).bind(JSON.stringify(sanitizeStateForStorage(clone(DEFAULT_STATE)))).run();
+    const statements = [
+        db.prepare('CREATE TABLE IF NOT EXISTS app_state (id TEXT PRIMARY KEY, state TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)'),
+        db.prepare('CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT NOT NULL, expires_at INTEGER NOT NULL)'),
+        ...sessionStore.schemaStatements.map(sql => db.prepare(sql)),
+        ...emailStore.schemaStatements.map(sql => db.prepare(sql)),
+        ...recoveryStore.schemaStatements.map(sql => db.prepare(sql)),
+        db.prepare('CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)'),
+        db.prepare('CREATE TABLE IF NOT EXISTS state_backups (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reason TEXT NOT NULL, state TEXT NOT NULL)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions (expires_at)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_rate_limits_reset_at ON rate_limits (reset_at)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_state_backups_created_at ON state_backups (created_at)'),
+        db.prepare(
+            "INSERT INTO app_state (id, state, updated_at) VALUES ('main', ?1, CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING"
+        ).bind(JSON.stringify(sanitizeStateForStorage(clone(DEFAULT_STATE))))
+    ];
+    if (typeof db.batch === 'function') {
+        await db.batch(statements);
+        return;
+    }
+    for (const statement of statements) {
+        await statement.run();
+    }
 }
 
 async function pruneBackups(env) {
