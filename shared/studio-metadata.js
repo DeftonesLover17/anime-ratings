@@ -22,6 +22,9 @@ const verifiedStudios = new Map([
     ['Oshi no Ko Season 2', 'Doga Kobo'],
     ['[Oshi no Ko] Season 2', 'Doga Kobo'],
     ['【推しの子】第2期', 'Doga Kobo'],
+    // Official credits: https://www.foolnight.com/ (Sunrise / Shaft).
+    ['Fool Night', 'Sunrise × Shaft'],
+    ['フールナイト', 'Sunrise × Shaft'],
 ].map(([title, studio]) => [titleKey(title), studio]));
 
 function verifiedStudio(...titles) {
@@ -54,6 +57,7 @@ function standardStudioName(name) {
         'whitefox': 'White Fox',
         'comixwavefilms': 'CoMix Wave Films',
         'sunrise': 'Sunrise',
+        'sunriseshaft': 'Sunrise × Shaft',
         'studioghibli': 'Studio Ghibli',
         'shaft': 'Shaft',
         'tokyomovieshinsha': 'Tokyo Movie Shinsha',

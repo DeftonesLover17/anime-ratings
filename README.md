@@ -145,6 +145,8 @@ A descoberta, o catálogo, o detalhe da obra, a avaliação e os estúdios são 
 
 Créditos explícitos de estúdio são preservados. Quando a fonte não traz o crédito, `shared/studio-metadata.js` recupera apenas títulos exatos com confirmação oficial; a API aplica essa regra também ao catálogo existente, sem gravar dados durante a leitura. Créditos ainda desconhecidos aparecem como “Estúdio não informado”. A importação Kitsu aceita relações de estúdio e não usa um produtor ou distribuidor como substituto.
 
+Fool Night tem crédito confirmado de Sunrise × Shaft, com as duas logos no detalhe. Sua logo de título é distribuída localmente; os endereços externos originais cadastrados são reconhecidos como aliases dessa cópia para evitar falhas do proxy de imagens. Uma logo substituída manualmente e a opção de ocultar a logo continuam sendo respeitadas.
+
 O editor mantém rascunhos durante a navegação entre episódios e obras na sessão. A confirmação de salvamento acompanha a resposta da API; falhas deixam os dados locais e oferecem nova tentativa. Rascunhos não publicados ficam na memória da aba, com aviso ao sair, e não representam um backup persistente.
 
 Reviews e comentários usam a coleção de publicações existente. Os campos opcionais `kind`, `title`, `episode` e `spoiler` acrescentam contexto sem reclassificar textos antigos. Publicações antigas continuam visíveis em Tudo. A mesma política de ownership e merge protege dados de outros membros. Snapshots copiam respostas e curtidas, evitando que edições locais alterem a referência usada na sincronização.

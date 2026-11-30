@@ -105,9 +105,10 @@ function createProjectAdapter(project, site) {
         });
         const groups = new Map();
         unique.forEach((anime) => {
-            if (!anime.studio || anime.studio.toLowerCase() === 'desconhecido')
+            const studio = studioForAnime(anime);
+            if (studio === 'Desconhecido')
                 return;
-            const name = project.standardStudio(anime.studio.trim());
+            const name = project.standardStudio(studio);
             if (!groups.has(name)) groups.set(name, []);
             groups.get(name).push(anime);
         });
@@ -151,10 +152,12 @@ function createProjectAdapter(project, site) {
     }
 
     function renderCredit(button, anime) {
+        const name = studioForAnime(anime);
         site.renderCredit(
             button,
             {
-                name: studioForAnime(anime),
+                name,
+                logos: name.split(' × ').map(studio => ({ name: studio, logo: project.studioLogo(project.standardStudio(studio)) })),
                 logo: project.studioLogo(
                     project.standardStudio(studioForAnime(anime)),
                 ),

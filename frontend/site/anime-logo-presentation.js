@@ -137,7 +137,8 @@ function resolveAnimeLogo(anime) {
     if (!matched && jpKey) {
         matched = byKey.get(jpKey) || null;
     }
-    if (customUrl && (!matched || customUrl !== matched.url)) {
+    // Known external originals use their bundled copy; manual replacements still win.
+    if (customUrl && (!matched || (customUrl !== matched.url && !matched.sourceUrls?.includes(customUrl)))) {
         const customSpec = buildCustomLogoSpec(customUrl, anime);
         if (customSpec) return customSpec;
     }

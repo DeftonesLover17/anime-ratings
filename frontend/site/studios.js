@@ -73,7 +73,7 @@ function renderProfile(container, model, actions) {
     container.replaceChildren(root);
 }
 
-function renderCredit(button, { name, logo }, open) {
+function renderCredit(button, { name, logo, logos = [] }, open) {
     button.style.display = '';
     if (isUnknownStudio(name)) {
         button.className = 'av-studio-credit';
@@ -88,7 +88,9 @@ function renderCredit(button, { name, logo }, open) {
     button.className = 'av-studio-credit';
     button.setAttribute('aria-label', `Explorar estúdio ${name}`);
     button.setAttribute('title', `Explorar estúdio ${name}`);
-    button.innerHTML = `<span class="av-credit-logo">${logo ? `<img src="${e(imageUrl(logo))}" data-av-studio="${e(name)}" width="200" height="120" decoding="async" alt="">` : '<span class="av-credit-initials" aria-hidden="true">' + e(String(name).slice(0, 2).toUpperCase()) + '</span>'}</span><strong class="av-credit-name">${e(name)}</strong>`;
+    const collaboration = logos.length > 1 ? logos : [];
+    const marks = collaboration.map(studio => `<span class="av-credit-collaborator">${studio.logo ? `<img src="${e(imageUrl(studio.logo))}" data-av-studio="${e(studio.name)}" width="200" height="120" decoding="async" alt="Logo de ${e(studio.name)}">` : e(studio.name)}</span>`).join('<span class="av-credit-cross" aria-hidden="true">×</span>');
+    button.innerHTML = `<span class="av-credit-logo${collaboration.length ? ' av-credit-collaboration' : ''}">${collaboration.length ? marks : logo ? `<img src="${e(imageUrl(logo))}" data-av-studio="${e(name)}" width="200" height="120" decoding="async" alt="">` : '<span class="av-credit-initials" aria-hidden="true">' + e(String(name).slice(0, 2).toUpperCase()) + '</span>'}</span><strong class="av-credit-name">${e(name)}</strong>`;
     button.onclick = (event) => open(name, event.detail > 0);
     attachImageFallbacks(button);
 }

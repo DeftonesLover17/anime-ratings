@@ -14,6 +14,14 @@ const { discoverAnimeLogo } = require('../frontend/catalog/logo-discovery');
 const policy = require('../shared/security/policy');
 const responses = require('../shared/security/responses');
 
+test('Fool Night uses its bundled logo for the saved external source and preserves manual choices', () => {
+    const anime = { title: 'Fool Night', logoUrl: 'https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt43613803%2Fimg&output=png&trim=10&w=520&h=210&fit=inside' };
+    assert.equal(resolveAnimeLogo(anime).url, 'logos/animes/fool-night.png');
+    assert.equal(resolveAnimeLogo({ japaneseTitle: 'フールナイト' }).url, 'logos/animes/fool-night.png');
+    assert.equal(resolveAnimeLogo({ ...anime, logoUrl: 'https://example.com/custom.png' }).url, 'https://example.com/custom.png');
+    assert.equal(resolveAnimeLogo({ ...anime, logoDisabled: true }), null);
+});
+
 test('every anime logo catalog entry exists on disk with valid optical metrics', () => {
     assert.ok(ANIME_LOGO_CATALOG.length >= 79);
     const validTiers = new Set(['emblem', 'stacked', 'standard', 'wide']);
