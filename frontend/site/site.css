@@ -837,8 +837,9 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
 .av-app #detail-studio.av-studio-credit { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; min-height: 44px; width: 100%; max-width: 100%; margin: 0; padding: 12px 0; border: 0; border-radius: 0; color: var(--av-ink); background: transparent; box-shadow: none; overflow: visible; text-align: center; }
 .av-credit-logo { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 0; width: 100%; height: 120px; }
 .av-credit-logo img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; padding: 0 !important; }
-.av-credit-collaboration { gap: 10px; }
+.av-credit-collaboration { gap: 10px; width: 280px; max-width: calc(100% + 60px); }
 .av-credit-collaborator { display: flex; flex: 1; align-items: center; min-width: 0; height: 100%; }
+.av-credit-collaborator:has(img[data-av-studio="Sunrise"]) { flex: 1.55; justify-content: center; }
 .av-credit-cross { flex: none; color: var(--av-muted); font: 400 18px/1 var(--av-body); }
 .av-credit-initials { font: 600 32px/1 var(--av-display); color: var(--av-muted); }
 .av-credit-name { width: 100%; min-width: 0; max-width: 100%; padding-block: .12em; font: 600 18px/1.5 var(--av-display); letter-spacing: -.03em; white-space: normal; word-break: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: balance; }
@@ -1830,7 +1831,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     .av-detail-header { grid-template-columns: minmax(160px,.65fr) minmax(0,1.8fr); gap: 32px; }
     .av-app #detail-studio.av-studio-credit { grid-column: 2; flex-direction: row; gap: 20px; padding: 0; text-align: left; }
     .av-app #detail-studio.av-studio-credit .av-credit-logo { width: 110px; height: 80px; }
-    .av-app #detail-studio.av-studio-credit .av-credit-collaboration { width: 220px; max-width: 55%; }
+    .av-app #detail-studio.av-studio-credit .av-credit-collaboration { width: 260px; max-width: 60%; }
 }
 @media(max-width:760px) {
     .av-mobile-nav { display: block; }
