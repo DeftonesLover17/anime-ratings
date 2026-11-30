@@ -1,5 +1,21 @@
 const ANIME_LOGO_CATALOG = [
     {
+        "slug": "fool-night",
+        "url": "logos/animes/fool-night.png",
+        "sourceUrls": [
+            "https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt43613803%2Fimg&output=png&trim=10&w=520&h=210&fit=inside",
+            "https://images.metahub.space/logo/medium/tt43613803/img"
+        ],
+        "title": "Fool Night",
+        "aliases": ["フールナイト"],
+        "ids": ["a_1795901255341_lb5sjo"],
+        "width": 520,
+        "height": 107,
+        "ar": 4.86,
+        "tier": "standard",
+        "lightTone": true
+    },
+    {
         "slug": "oshi-no-ko",
         "url": "logos/animes/oshi-no-ko.png",
         "title": "Oshi no Ko",

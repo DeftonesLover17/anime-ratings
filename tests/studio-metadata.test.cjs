@@ -3,6 +3,20 @@ const assert = require('node:assert/strict');
 const { studioForAnime, standardStudioName, kitsuStudio, isUnknownStudio } = require('../shared/studio-metadata');
 const { renderCredit } = require('../frontend/site/studios');
 
+test('Fool Night has the verified Sunrise and Shaft collaboration with both logo marks', () => {
+    for (const anime of [{ title: 'Fool Night', studio: 'Desconhecido' }, { japaneseTitle: 'フールナイト' }]) {
+        assert.equal(studioForAnime(anime), 'Sunrise × Shaft');
+    }
+    assert.equal(standardStudioName('Sunrise × Shaft'), 'Sunrise × Shaft');
+    assert.equal(studioForAnime({ title: 'Fool Night', studio: 'Manual credit' }), 'Manual credit');
+    assert.equal(studioForAnime({ title: 'Fool Night Season 2' }), 'Desconhecido');
+    const button = { style: {}, setAttribute() {}, removeAttribute() {}, querySelectorAll: () => [] };
+    renderCredit(button, { name: 'Sunrise × Shaft', logos: [{ name: 'Sunrise', logo: 'logos/sunrise-animation.png' }, { name: 'Shaft', logo: 'logos/shaft.png' }] }, () => {});
+    assert.match(button.innerHTML, /src="logos\/sunrise-animation.png"/);
+    assert.match(button.innerHTML, /src="logos\/shaft.png"/);
+    assert.equal(button.disabled, false);
+});
+
 test('known studio repairs a missing imported credit for exact title aliases', () => {
     for (const title of ['CYBERPUNK: EDGERUNNERS II', 'Cyberpunk: Edgerunners 2', 'Cyberpunk: Edgerunners Ⅱ', 'サイバーパンク: エッジランナーズ II']) {
         assert.equal(studioForAnime({ title, studio: 'Desconhecido' }), 'Trigger');
