@@ -141,11 +141,134 @@ select option:checked {
 .av-field-error { color: var(--score-low); font-size: 12px; min-height: 20px; }
 .av-empty { padding: 48px 0; line-height: 1.7; color: var(--av-muted); }
 
+/* Brand Wordmark & Symbol (Adaptive mask for Dark & Light schemes) */
+.av-brand-wordmark {
+    display: inline-block;
+    aspect-ratio: 1024 / 207;
+    background-color: currentColor;
+    -webkit-mask: url('/logos/anivoid-wordmark.png') center / contain no-repeat;
+    mask: url('/logos/anivoid-wordmark.png') center / contain no-repeat;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.av-brand-wordmark--accent-o {
+    background: linear-gradient(
+        90deg,
+        currentColor 0%,
+        currentColor 51.4%,
+        var(--av-accent) 51.6%,
+        var(--av-accent) 74.8%,
+        currentColor 75%,
+        currentColor 100%
+    );
+}
+
+.av-brand-wordmark--nav {
+    width: clamp(106px, 9.2vw, 132px);
+    color: var(--av-ink);
+}
+
+.av-brand-wordmark--inline {
+    width: 72px;
+    color: inherit;
+}
+
+.av-brand-wordmark--micro {
+    width: 58px;
+    color: inherit;
+}
+
+.av-brand-wordmark--gate {
+    width: clamp(120px, 28vw, 160px);
+    color: #f1f0e8;
+}
+
+.av-brand-wordmark--footer {
+    display: block;
+    width: min(100%, 1180px);
+    color: var(--av-ink);
+    margin-block: clamp(8px, 1.5vw, 18px);
+}
+
+.av-brand-symbol {
+    display: inline-block;
+    aspect-ratio: 775 / 584;
+    background-color: var(--av-accent);
+    -webkit-mask: url('/logos/anivoid-simbolo.svg') center / contain no-repeat;
+    mask: url('/logos/anivoid-simbolo.svg') center / contain no-repeat;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+.av-brand-symbol--seal {
+    width: 24px;
+}
+
+.av-brand-symbol--tiny {
+    width: 16px;
+}
+
+.av-gate-brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 auto 4px;
+}
+
+.av-welcome-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* Exclusive Symbol-Only Transition (Canvas Path2D + Elliptical Eye Iris) */
+.av-symbol-transition {
+    --st-iris: 0%;
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    pointer-events: none;
+    overflow: hidden;
+    -webkit-mask-image: radial-gradient(ellipse calc(var(--st-iris) * 1.15) calc(var(--st-iris) * 0.78) at 50% 50%, transparent 98%, #000 100%);
+    mask-image: radial-gradient(ellipse calc(var(--st-iris) * 1.15) calc(var(--st-iris) * 0.78) at 50% 50%, transparent 98%, #000 100%);
+}
+
+.av-st-curtain {
+    position: absolute;
+    inset: 0;
+    background: var(--av-bg, #07080d);
+    will-change: clip-path, opacity;
+}
+
+.av-st-slash {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(74vw, 680px);
+    height: 2px;
+    margin-left: calc(min(74vw, 680px) / -2);
+    margin-top: -1px;
+    background: linear-gradient(90deg, transparent 0%, var(--av-accent) 20%, #ffb09c 50%, var(--av-accent) 80%, transparent 100%);
+    transform-origin: center center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.av-st-canvas {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
 /* Stable navigation is the frame around every scene. */
 :root[data-color-scheme] body.av-app #main-nav { height: 76px; padding: 0; background: var(--av-bg) !important; border-bottom: 1px solid var(--av-line); box-shadow: none; }
 .av-app #main-nav > div { height: 100%; }
-.av-app #main-nav > div > a { font-size: 23px; gap: 0; }
-.av-app #main-nav > div > a .text-brand { color: var(--av-accent) !important; }
+.av-app #main-nav > div > a { display: inline-flex; align-items: center; gap: 8px; }
 .av-nav-links { display: flex; gap: 32px; align-items: center; }
 .av-mobile-nav { display: none; }
 .av-nav-links a { min-height: 44px; display: inline-flex; align-items: center; font-size: 12px; color: var(--av-ink); text-decoration: none !important; position: relative; }
@@ -190,7 +313,7 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-art-frame a { display: block; position: relative; overflow: hidden; background: var(--av-surface); }
 .av-art-frame img { display: block; width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover; object-position: center top; transition: transform .7s var(--av-ease); }
 .av-art-corner { position: absolute; top: -27px; left: -22px; color: var(--av-accent); font-size: 36px; line-height: 1; }
-.av-art-index { position: absolute; right: -24px; bottom: 8px; writing-mode: vertical-rl; font-size: 9px; letter-spacing: .16em; color: var(--av-muted); }
+.av-art-index { position: absolute; right: -26px; bottom: 8px; writing-mode: vertical-rl; display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: .16em; color: var(--av-muted); }
 .av-next-work { display: none !important; }
 .av-next-work img { width: 43px; height: 62px; object-fit: cover; }
 .av-next-work span { font-size: 10px; color: var(--av-muted); min-width: 0; }
@@ -221,7 +344,7 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-app #anime-grid-container.hidden { display: none; }
 .av-anime-card { min-width: 0; color: var(--av-ink); content-visibility: auto; contain-intrinsic-size: auto 560px; }
 .av-card-poster { display: block; position: relative; overflow: hidden; background: var(--av-surface); aspect-ratio: 2/3; }
-.av-card-poster::before { content: 'ANIVØID'; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--av-display); color: var(--av-muted); font-size: 20px; }
+.av-card-poster::before { content: ''; position: absolute; inset: 0; margin: auto; width: 46px; aspect-ratio: 775 / 584; background-color: var(--av-muted); opacity: 0.24; -webkit-mask: url('/logos/anivoid-simbolo.svg') center / contain no-repeat; mask: url('/logos/anivoid-simbolo.svg') center / contain no-repeat; }
 .av-card-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; position: relative; transition: transform .65s var(--av-ease); }
 .av-card-position { display: none !important; }
 .av-card-invitation { display: flex; justify-content: space-between; align-items: center; position: absolute; left: 0; right: 0; bottom: 0; padding: 17px; background: #f1f0e8; color: #1d271c; font-size: 12px; transform: translateY(102%); transition: transform .4s var(--av-ease); }
@@ -837,9 +960,17 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
 .av-app #detail-studio.av-studio-credit { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; min-height: 44px; width: 100%; max-width: 100%; margin: 0; padding: 12px 0; border: 0; border-radius: 0; color: var(--av-ink); background: transparent; box-shadow: none; overflow: visible; text-align: center; }
 .av-credit-logo { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 0; width: 100%; height: 120px; }
 .av-credit-logo img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; padding: 0 !important; }
-.av-credit-collaboration { gap: 10px; }
+.av-credit-collaboration { gap: 10px; width: 100%; max-width: 100%; }
 .av-credit-collaborator { display: flex; flex: 1; align-items: center; min-width: 0; height: 100%; }
+.av-credit-collaborator:has(img[data-av-studio="Shaft"]) { flex: 1.1; }
+/* Align the visible lettering, excluding Sunrise's raised symbol and Shaft's tagline. */
+.av-credit-collaborator img { height: auto; }
+.av-credit-collaborator img[data-av-studio="Sunrise"] { transform: translateY(-17%); }
+.av-credit-collaborator img[data-av-studio="Shaft"] { transform: translateY(15%); }
 .av-credit-cross { flex: none; color: var(--av-muted); font: 400 18px/1 var(--av-body); }
+@media (min-width: 1101px) {
+    .av-detail-header:has(.av-credit-collaboration) { grid-template-columns: minmax(160px,.65fr) minmax(0,1.8fr) minmax(240px,340px); }
+}
 .av-credit-initials { font: 600 32px/1 var(--av-display); color: var(--av-muted); }
 .av-credit-name { width: 100%; min-width: 0; max-width: 100%; padding-block: .12em; font: 600 18px/1.5 var(--av-display); letter-spacing: -.03em; white-space: normal; word-break: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: balance; }
 .av-studio-credit:not(:disabled):is(:hover,:focus-visible) .av-credit-name { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
@@ -1583,7 +1714,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
 .av-footer-top p { font-size: 14px; line-height: 1.7; max-width: 25ch; }
 .av-footer-top nav { display: flex; gap: 25px; font-size: 12px; }
 .av-footer-top nav a { display: inline-flex; align-items: center; min-height: 44px; }
-.av-footer-word { display: block; font: 600 clamp(45px,14vw,220px)/1.08 var(--av-display); letter-spacing: -.045em; padding-bottom: 0.08em; color: var(--av-ink); }
+.av-footer-word { display: inline-flex; align-items: center; text-decoration: none; }
 .av-footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 35px; font-size: 10px; color: var(--av-muted); }
 
 @media(min-width:1600px) { .av-app #anime-grid-container,.av-studio-catalog { grid-template-columns: repeat(5,minmax(0,1fr)); } }
@@ -1830,7 +1961,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     .av-detail-header { grid-template-columns: minmax(160px,.65fr) minmax(0,1.8fr); gap: 32px; }
     .av-app #detail-studio.av-studio-credit { grid-column: 2; flex-direction: row; gap: 20px; padding: 0; text-align: left; }
     .av-app #detail-studio.av-studio-credit .av-credit-logo { width: 110px; height: 80px; }
-    .av-app #detail-studio.av-studio-credit .av-credit-collaboration { width: 220px; max-width: 55%; }
+    .av-app #detail-studio.av-studio-credit .av-credit-collaboration { width: 260px; max-width: 60%; }
 }
 @media(max-width:760px) {
     .av-mobile-nav { display: block; }
@@ -1840,7 +1971,8 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     .av-mobile-nav > div { position: absolute; top: 67px; left: 22px; right: 22px; display: grid; background: var(--av-surface); border: 1px solid var(--av-line); padding: 20px; z-index: 2; }
     .av-mobile-nav a { display: flex; align-items: center; min-height: 50px; font: 600 23px/1.2 var(--av-display); letter-spacing: -.04em; }
     .av-app #main-nav { height: 68px !important; }
-    .av-app #main-nav > div > a { font-size: 18px; }
+    .av-app #main-nav > div > a { display: inline-flex; align-items: center; }
+    .av-brand-wordmark--nav { width: 102px; }
     .av-nav-links { display: none; }
     .av-app #main-nav :is(.theme-toggle,#profile-indicator) { padding: 8px; }
     .av-app #main-nav .theme-toggle [data-theme-label] { display: none; }
@@ -1993,7 +2125,8 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     .av-footer-top { margin-bottom: 40px; }
     .av-footer-top p { font-size: 12px; max-width: 19ch; }
     .av-footer-top nav { flex-direction: column; gap: 17px; font-size: 11px; }
-    .av-footer-word { font-size: 13.3vw; }
+    .av-footer-word { width: 100%; }
+    .av-brand-wordmark--footer { width: 100%; }
     .av-footer-bottom { font-size: 9px; }
 }
 @media(hover:hover) and (pointer:fine) {

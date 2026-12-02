@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { createNavigation } = require('../frontend/site/navigation');
 const { createScenes } = require('../frontend/site/scenes');
 const { createSite } = require('../frontend/site/index');
+const { createSymbolTransition } = require('../frontend/site/symbol-transition');
 
 test('deep links wait for the preserved intro, and the empty route opens discovery', () => {
     let introVisible = true;
@@ -211,4 +212,33 @@ test('site enter performs immediate scroll snap to 0 without delayed smooth scro
         assert.equal(lenisScrollToCalls[0][0], 0);
         assert.equal(lenisScrollToCalls[0][1].immediate, true);
     }
+});
+
+test('symbolTransition guards against reduced motion, visible splash, and runs navigation fallback on cancel', () => {
+    let reduced = true;
+    const browser = {
+        document: {
+            documentElement: {},
+            body: { appendChild() {} },
+            getElementById: () => null,
+            createElement: () => ({
+                className: '',
+                hidden: true,
+                style: { removeProperty() {}, setProperty() {} },
+                setAttribute() {},
+                querySelector: () => null
+            })
+        },
+        matchMedia: () => ({ matches: reduced }),
+        getComputedStyle: () => ({ display: 'none', getPropertyValue: () => '' }),
+        gsap: { timeline: () => ({ to() { return this; }, call() { return this; }, kill() {} }), set() {} }
+    };
+    const st = createSymbolTransition(browser);
+    assert.equal(st.canAnimate(true), false);
+    reduced = false;
+    assert.equal(st.canAnimate(false), false);
+
+    let updated = 0;
+    st.play(() => updated++);
+    assert.equal(updated, 1);
 });
