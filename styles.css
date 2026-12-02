@@ -1081,71 +1081,29 @@ button:not(:disabled):active {
     50% { opacity: .4; transform: scale(1.15); }
 }
 
-/* New Motion Design Style: Extenda 100 Yota Bold (using Unbounded/Syne extra bold wide structure) */
-#splash-logo {
-    font-family: 'Unbounded', 'Syne', sans-serif;
-    font-weight: 900;
-    font-size: 8vw;
-    text-transform: uppercase;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    color: #000000;
-    user-select: none;
-    transform: scaleX(1.06); /* Balanced wide font styling, no vertical squashing */
-    transform-origin: center center;
-}
-
-@media (max-width: 768px) {
-    #splash-logo {
-        font-size: 13vw;
-    }
-}
-
-.splash-text-part {
-    display: inline-block;
-    opacity: 0;
-    filter: blur(6px);
-    transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.8s ease;
-}
-
-#part-left {
-    transform: translateX(1.5em); /* Hidden behind the center Ø initially */
-    animation: slide-part-left 1.6s cubic-bezier(0.19, 1, 0.22, 1) 0.6s forwards;
-}
-
-#part-right {
-    transform: translateX(-1.5em); /* Hidden behind the center Ø initially */
-    animation: slide-part-right 1.6s cubic-bezier(0.19, 1, 0.22, 1) 0.6s forwards;
-}
-
-.splash-void-symbol {
-    display: inline-block;
-    opacity: 0;
-    transform: scale(0.3) rotate(-180deg);
-    color: #000000;
-    margin: 0 -0.02em;
-    position: relative;
-    z-index: 10;
-    animation: morph-void 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-}
-
-/* Editorial Awwwards Splash Screen (4-Act GSAP Choreography) */
+/* Editorial Awwwards Splash Screen (Geometric Canvas + Syne Typography + Radial Portal) */
 #splash-screen {
+    --splash-portal: 0%;
     background-color: #07080d;
-    will-change: clip-path, opacity;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 0.6%));
+    mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 0.6%));
+    will-change: transform, opacity;
 }
 
 #splash-stage {
-    min-height: clamp(190px, 32vh, 300px);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    max-width: 680px;
+    height: 100%;
 }
 
 .splash-slash {
     position: absolute;
-    width: clamp(180px, 36vw, 340px);
+    width: clamp(220px, 46vw, 480px);
     height: 2px;
-    background: linear-gradient(90deg, transparent 0%, #FF5738 22%, #ff856d 50%, #FF5738 78%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, #FF5738 22%, #ff937b 50%, #FF5738 78%, transparent 100%);
     transform: rotate(-38deg) scaleX(0);
     transform-origin: center center;
     opacity: 0;
@@ -1153,41 +1111,65 @@ button:not(:disabled):active {
     will-change: transform, opacity;
 }
 
-.splash-symbol-wrap {
+.splash-symbol-canvas {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(290px, 56vw, 620px);
+    height: auto;
+    aspect-ratio: 775 / 584;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.splash-wordmark {
     position: relative;
-    display: flex;
-    align-items: center;
+    z-index: 4;
+    margin: 0;
+    display: inline-flex;
+    align-items: baseline;
     justify-content: center;
-    width: clamp(140px, 28vw, 250px);
-    opacity: 0;
-    clip-path: polygon(0 50%, 100% 50%, 100% 50%, 0 50%);
-    will-change: transform, opacity, clip-path;
-}
-
-.splash-symbol-img {
-    width: 100%;
-    height: auto;
-    display: block;
+    font-family: 'Anivoid Display', 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(46px, 9.2vw, 136px);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    color: #EDEAE2;
     user-select: none;
-    pointer-events: none;
+    white-space: nowrap;
 }
 
-.splash-wordmark-wrap {
-    position: relative;
-    margin-top: clamp(-8px, -1vw, -2px);
-    width: clamp(210px, 56vw, 460px);
+.splash-char-mask {
+    display: inline-block;
     overflow: hidden;
-    clip-path: inset(100% 0 0 0);
+    vertical-align: bottom;
+    padding-block: 0.08em;
+    margin-block: -0.08em;
+}
+
+.splash-char {
+    display: inline-block;
     opacity: 0;
+    will-change: transform, opacity;
+}
+
+.splash-void-char {
+    color: #ff7957;
+    opacity: 0;
+    clip-path: circle(0% at 50% 50%);
     will-change: transform, opacity, clip-path;
 }
 
-.splash-wordmark-img {
-    width: 100%;
-    height: auto;
-    display: block;
-    user-select: none;
-    pointer-events: none;
+@media (max-width: 760px) {
+    .splash-symbol-canvas {
+        width: clamp(260px, 84vw, 420px);
+    }
+
+    .splash-wordmark {
+        font-size: clamp(38px, 12.2vw, 66px);
+    }
 }
 
 /* ==========================================================================
