@@ -13,7 +13,7 @@ function createNavigation(browser, scenes) {
     }
 
     function applyRoute(force = false) {
-        if (!actions) return;
+        if (!actions || browser.AnivoidUI?.symbolTransition?.isActive?.()) return;
         const splash = browser.document.getElementById('splash-screen');
         const gate = browser.document.getElementById('registration-gate');
         if (

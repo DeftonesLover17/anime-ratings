@@ -240,7 +240,9 @@ function createSymbolTransition(browser) {
             .to(curtain, { opacity: 0, duration: 0.54, ease: 'power2.inOut' }, 1.24);
     }
 
-    return { canAnimate, play, cancel };
+    const isActive = () => Boolean(activeTimeline);
+
+    return { canAnimate, play, cancel, isActive };
 }
 
 module.exports = {

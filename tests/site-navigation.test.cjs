@@ -239,6 +239,8 @@ test('symbolTransition guards against reduced motion, visible splash, and runs n
     assert.equal(st.canAnimate(false), false);
 
     let updated = 0;
+    assert.equal(st.isActive(), false);
     st.play(() => updated++);
     assert.equal(updated, 1);
+    assert.equal(st.isActive(), false);
 });
