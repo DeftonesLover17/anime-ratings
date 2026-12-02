@@ -12,7 +12,7 @@
     <link rel="icon" type="image/png" href="favicon.png">
     <!-- EmailJS SDK for real email delivery (optional) -->
     <script defer src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <link rel="stylesheet" href="assets/tailwind.dc951bbd20ec.css">
+    <link rel="stylesheet" href="assets/tailwind.ba8360b1e57b.css">
     <!-- Iconify Icons CDN -->
     <script defer src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
     <!-- GSAP 3 & ScrollTrigger (Awwwards Creative Motion) -->
@@ -27,7 +27,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syncopate:wght@700&family=Syne:wght@800&family=Lexend+Tera:wght@900&display=swap" rel="stylesheet">
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="assets/styles.648ef4a70fc7.css">
+    <link rel="stylesheet" href="assets/styles.06bc26964a8e.css">
     
     <meta name="theme-color" content="#050505">
     <script>
@@ -54,19 +54,19 @@
 
     <!-- 1. INTRO SPLASH SCREEN -->
     <div id="splash-screen" class="fixed inset-0 bg-[#07080d] z-[9999] flex flex-col justify-center items-center overflow-hidden select-none cursor-pointer">
-        <!-- Central Entry Content (Awwwards 4-Act Motion Choreography) -->
-        <div class="relative z-20 flex flex-col items-center justify-center w-full px-6">
-            <div id="splash-stage" class="relative flex flex-col items-center justify-center">
-                <div id="splash-slash" class="splash-slash" aria-hidden="true"></div>
-                <div id="splash-symbol-wrap" class="splash-symbol-wrap">
-                    <img id="splash-symbol" src="logos/anivoid-simbolo.svg" alt="" class="splash-symbol-img" decoding="sync">
-                </div>
-                <div id="splash-wordmark-wrap" class="splash-wordmark-wrap">
-                    <h1 id="splash-logo" class="m-0 flex items-center justify-center">
-                        <img id="splash-wordmark" src="logos/anivoid-wordmark.png" alt="ANIVØID" class="splash-wordmark-img" decoding="sync">
-                    </h1>
-                </div>
-            </div>
+        <!-- Central Entry Content (Geometric Canvas Symbol + Syne Typography + Portal Transition) -->
+        <div id="splash-stage" class="relative z-20 flex items-center justify-center w-full h-full px-6">
+            <div id="splash-slash" class="splash-slash" aria-hidden="true"></div>
+            <canvas id="splash-symbol-canvas" class="splash-symbol-canvas" aria-hidden="true"></canvas>
+            <h1 id="splash-logo" class="splash-wordmark" aria-label="ANIVØID">
+                <span class="splash-char-mask"><span class="splash-char" data-side="left" data-dir="1">A</span></span>
+                <span class="splash-char-mask"><span class="splash-char" data-side="left" data-dir="-1">N</span></span>
+                <span class="splash-char-mask"><span class="splash-char" data-side="left" data-dir="1">I</span></span>
+                <span class="splash-char-mask"><span class="splash-char" data-side="left" data-dir="-1">V</span></span>
+                <span class="splash-char-mask splash-char-void-mask"><span class="splash-char splash-void-char" id="part-void">Ø</span></span>
+                <span class="splash-char-mask"><span class="splash-char" data-side="right" data-dir="-1">I</span></span>
+                <span class="splash-char-mask"><span class="splash-char" data-side="right" data-dir="1">D</span></span>
+            </h1>
         </div>
     </div>
 
@@ -1514,6 +1514,6 @@
 
     <!-- Scripts Integration -->
     <script src="assets/sync-state.f95581b9ae66.js"></script>
-    <script src="assets/app.4f4f2e7bc61c.js"></script>
+    <script src="assets/app.50e82da8ccdf.js"></script>
 </body>
 </html>
