@@ -75,7 +75,7 @@
 #av-global-score-input::placeholder {
     color: var(--score-neutral) !important;
 }
-.av-score-row > div > span { color: var(--av-muted); font-size: 13px; }
+.av-score-row > div > span { color: var(--av-muted); font-size: 13px; white-space: nowrap; }
 .av-step-buttons { display: flex; gap: 8px; }
 .av-step-buttons button { min-width: 44px; height: 44px; border: 1px solid var(--av-line); border-radius: 3px; background: transparent; font-size: 20px; color: var(--av-ink); }
 .av-step-buttons button:disabled { opacity: .4; }
@@ -104,13 +104,13 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
 .av-bulk input { width: 130px; border: 1px solid var(--av-line); padding: 12px; background: var(--av-surface); color: var(--av-ink); }
 .av-bulk p { margin-top: 15px; }
 .av-bulk [role=alert] { font-size: 12px; color: var(--score-low); }
-.av-workbench-film { grid-template-columns: 1fr; }
-.av-workbench-film .av-episode-index { display: none; }
-.av-workbench-film .av-rating-editor { padding: 30px 0; }
+.av-workbench.av-workbench-film { grid-template-columns: 1fr; }
+.av-workbench.av-workbench-film .av-episode-index { display: none; }
+.av-workbench.av-workbench-film .av-rating-editor { padding: 30px 0; }
 
 /* Notebook & Laptop Viewport Optimization for Rating Workbench */
 @media (min-width: 1025px) and (max-width: 1440px), (max-height: 850px) and (min-width: 1025px) {
-    .av-workbench {
+    .av-workbench:not(.av-workbench-film) {
         grid-template-columns: minmax(200px, .6fr) minmax(0, 1.9fr);
     }
 
@@ -140,7 +140,7 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
         font-size: 18px;
     }
 
-    .av-rating-editor {
+    .av-workbench:not(.av-workbench-film) .av-rating-editor {
         padding: 20px 0 22px 28px;
     }
 
@@ -258,6 +258,7 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
     color: var(--av-muted);
     font-size: 12px;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition: all 0.2s ease;
 }
