@@ -1128,38 +1128,48 @@ button:not(:disabled):active {
     position: relative;
     z-index: 4;
     margin: 0;
-    display: inline-flex;
-    align-items: baseline;
-    justify-content: center;
-    font-family: 'Anivoid Display', 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: clamp(46px, 9.2vw, 136px);
-    line-height: 1.08;
-    letter-spacing: -0.045em;
-    color: #EDEAE2;
+    width: clamp(250px, 52vw, 620px);
     user-select: none;
-    white-space: nowrap;
 }
 
-.splash-char-mask {
-    display: inline-block;
+.splash-glyph-clip {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1024 / 207;
     overflow: hidden;
-    vertical-align: bottom;
-    padding: 0.08em 0.08em;
-    margin: -0.08em -0.08em;
+    padding-block: 10px;
+    margin-block: -10px;
 }
 
-.splash-char {
-    display: inline-block;
+.splash-glyph {
+    position: absolute;
+    inset: 0;
     opacity: 0;
+    pointer-events: none;
     will-change: transform, opacity;
 }
 
-.splash-void-char {
-    color: #ff7957;
-    opacity: 0;
-    clip-path: circle(0% at 50% 50%);
-    will-change: transform, opacity, clip-path;
+.splash-glyph > img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+}
+
+.splash-glyph[data-glyph="a"] > img { clip-path: inset(0 80.08% 0 0%); }
+.splash-glyph[data-glyph="n"] > img { clip-path: inset(0 64.65% 0 19.92%); }
+.splash-glyph[data-glyph="i1"] > img { clip-path: inset(0 58.59% 0 35.35%); }
+.splash-glyph[data-glyph="v"] > img { clip-path: inset(0 48.44% 0 41.41%); }
+.splash-glyph[data-glyph="o"] > img { clip-path: inset(0 25.10% 0 51.56%); }
+.splash-glyph[data-glyph="i2"] > img { clip-path: inset(0 19.73% 0 74.90%); }
+.splash-glyph[data-glyph="d"] > img { clip-path: inset(0 0% 0 80.27%); }
+
+.splash-void-glyph {
+    transform-origin: 63.2% 50%;
+    will-change: transform, opacity;
 }
 
 @media (max-width: 760px) {
@@ -1168,7 +1178,7 @@ button:not(:disabled):active {
     }
 
     .splash-wordmark {
-        font-size: clamp(38px, 12.2vw, 66px);
+        width: clamp(230px, 78vw, 390px);
     }
 }
 
