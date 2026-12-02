@@ -153,15 +153,27 @@ select option:checked {
 }
 
 .av-brand-wordmark--accent-o {
-    background: linear-gradient(
-        90deg,
-        currentColor 0%,
-        currentColor 51.4%,
-        var(--av-accent) 51.6%,
-        var(--av-accent) 74.8%,
-        currentColor 75%,
-        currentColor 100%
+    position: relative;
+}
+
+.av-brand-wordmark--accent-o::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--av-accent);
+    clip-path: polygon(
+        60.5% 0%,
+        73.5% 0%,
+        73.5% 15%,
+        74.7% 48%,
+        74.2% 70%,
+        73% 100%,
+        53.5% 100%,
+        53.9% 50%,
+        56.6% 23%,
+        59.2% 12%
     );
+    pointer-events: none;
 }
 
 .av-brand-wordmark--nav {
