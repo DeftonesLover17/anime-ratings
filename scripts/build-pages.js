@@ -17,7 +17,7 @@ async function build() {
     fs.mkdirSync(dist, { recursive: true });
     fs.mkdirSync(publicAssets, { recursive: true });
     for (const folder of ['covers', 'logos', 'fonts']) fs.cpSync(path.join(root, folder), path.join(dist, folder), { recursive: true });
-    for (const file of ['favicon.png', 'logo.png']) fs.copyFileSync(path.join(root, file), path.join(dist, file));
+    for (const file of ['favicon.svg', 'favicon.png', 'logo.png']) fs.copyFileSync(path.join(root, file), path.join(dist, file));
     const config = require(path.join(root, 'tailwind.config.js'));
     config.content = config.content.map(file => path.resolve(root, file));
     const generated = await postcss([tailwind(config)]).process('@tailwind base; @tailwind components; @tailwind utilities;', { from: undefined });
