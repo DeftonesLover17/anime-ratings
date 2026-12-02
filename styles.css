@@ -1135,11 +1135,6 @@ button:not(:disabled):active {
     will-change: clip-path, opacity;
 }
 
-.splash-meta {
-    opacity: 0;
-    will-change: transform, opacity;
-}
-
 #splash-stage {
     min-height: clamp(190px, 32vh, 300px);
     width: 100%;

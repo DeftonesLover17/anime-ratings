@@ -3535,7 +3535,6 @@ function setupSplashScreen() {
     const slash = document.getElementById('splash-slash');
     const symbolWrap = document.getElementById('splash-symbol-wrap');
     const wordmarkWrap = document.getElementById('splash-wordmark-wrap');
-    const metas = splashScreen.querySelectorAll('.splash-meta');
 
     timeline = window.gsap.timeline({ onComplete: finish });
     timeline
@@ -3561,13 +3560,8 @@ function setupSplashScreen() {
             { opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)', duration: 0.72, ease: 'expo.out' },
             0.94
         )
-        .fromTo(metas,
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: 'power3.out' },
-            1.12
-        )
         // Act 4: Editorial hold, then curtain wipe up
-        .to([symbolWrap, wordmarkWrap, metas],
+        .to([symbolWrap, wordmarkWrap],
             { y: -26, opacity: 0, duration: 0.42, ease: 'power3.in' },
             2.12
         )
