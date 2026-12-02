@@ -23,7 +23,7 @@ function createDesignUpdate(browser, session, storage) {
         dialog.setAttribute('aria-labelledby', 'av-design-update-title');
         dialog.setAttribute('data-lenis-prevent', 'true');
         dialog.innerHTML = `
-            <header class="av-update-top"><span>ANIVØID <span aria-hidden="true">/</span> NOVA EXPERIÊNCIA</span><button type="button" aria-label="Fechar novidades" data-update-close>×</button></header>
+            <header class="av-update-top"><span class="av-welcome-seal"><span class="av-brand-symbol av-brand-symbol--tiny" aria-hidden="true"></span><span class="av-brand-wordmark av-brand-wordmark--micro" aria-hidden="true"></span><span class="sr-only">ANIVØID</span> <span aria-hidden="true">/</span> NOVA EXPERIÊNCIA</span><button type="button" aria-label="Fechar novidades" data-update-close>×</button></header>
             <div class="av-update-body">
                 <p class="av-update-kicker">O MESMO COLETIVO. UM NOVO OLHAR.</p>
                 <h2 id="av-design-update-title" tabindex="-1">Seu acervo.<br>Uma nova <em>perspectiva.</em></h2>

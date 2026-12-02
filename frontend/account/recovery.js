@@ -18,7 +18,7 @@ function createRecoveryController(win, options = {}) {
         dialog = win.document.createElement('dialog');
         dialog.id = 'password-recovery-dialog'; dialog.className = 'av-recovery'; dialog.setAttribute('aria-labelledby', 'av-recovery-title');
         dialog.innerHTML = `<form novalidate>
-            <div class="av-recovery-top"><span>ANIVØID / SUA CONTA</span><button type="button" data-close aria-label="Fechar recuperação de senha">✕</button></div>
+            <div class="av-recovery-top"><span class="av-welcome-seal"><span class="av-brand-symbol av-brand-symbol--tiny" aria-hidden="true"></span><span class="av-brand-wordmark av-brand-wordmark--micro" aria-hidden="true"></span><span class="sr-only">ANIVØID</span> / SUA CONTA</span><button type="button" data-close aria-label="Fechar recuperação de senha">✕</button></div>
             <h2 id="av-recovery-title">Recupere seu acesso<span>.</span></h2>
             <p data-intro>Informe o e-mail usado no cadastro. Enviaremos um link para criar sua nova senha.</p>
             <div data-request><label for="av-recovery-email">E-mail cadastrado</label><input id="av-recovery-email" type="email" name="email" autocomplete="email" maxlength="254" required placeholder="voce@exemplo.com"></div>

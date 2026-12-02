@@ -6,6 +6,7 @@ function createNavigation(browser, scenes) {
 
     function mark(hash) {
         scenes.cancel?.();
+        browser.AnivoidUI?.symbolTransition?.cancel?.();
         if (applyingHistory || browser.location.hash === hash) return;
         browser.history.pushState(null, '', hash);
         lastApplied = browser.location.href;
@@ -56,6 +57,11 @@ function createNavigation(browser, scenes) {
     function anime(id, update, animate) {
         const source = scenes.coverFor(id);
         mark('#obra/' + encodeURIComponent(id));
+        const st = browser.AnivoidUI?.symbolTransition;
+        if (animate && st?.canAnimate?.(animate)) {
+            st.play(update);
+            return;
+        }
         scenes.run(update, {
             source,
             destination: () => browser.document.getElementById('detail-poster'),
