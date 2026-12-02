@@ -1737,10 +1737,13 @@ async function route(request, env) {
     const policyError = security.mutationPolicy({ method: request.method, origin: request.headers.get('Origin'), contentType: request.headers.get('Content-Type'), fetchSite: request.headers.get('Sec-Fetch-Site'), authorization: request.headers.get('Authorization') }, allowedOrigins);
     if (policyError) throw policyError;
     if (request.method !== 'OPTIONS') {
+        await ensureStorage(env);
         const budget = request.method === 'GET' ? API_LIMITS.read : API_LIMITS.write;
-        const burst = await enforceRateLimit(request, env, 'api-burst', API_LIMITS.burst.max, API_LIMITS.burst.windowMs);
+        const [burst, limited] = await Promise.all([
+            enforceRateLimit(request, env, 'api-burst', API_LIMITS.burst.max, API_LIMITS.burst.windowMs),
+            enforceRateLimit(request, env, request.method === 'GET' ? 'reads-ip' : 'writes-ip', budget.max, budget.windowMs)
+        ]);
         if (burst) return burst;
-        const limited = await enforceRateLimit(request, env, request.method === 'GET' ? 'reads-ip' : 'writes-ip', budget.max, budget.windowMs);
         if (limited) return limited;
     }
 
