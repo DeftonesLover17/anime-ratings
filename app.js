@@ -3614,14 +3614,12 @@ function setupSplashScreen() {
         .fromTo(sideChars,
             {
                 opacity: 0,
-                yPercent: (_idx, el) => Number(el.dataset.dir || 1) * 105,
-                x: (_idx, el) => (el.dataset.side === 'left' ? -18 : 18)
+                yPercent: (_idx, el) => Number(el.dataset.dir || 1) * 95
             },
             {
                 opacity: 1,
                 yPercent: 0,
-                x: 0,
-                duration: 0.72,
+                duration: 0.68,
                 stagger: { amount: 0.18, from: 'center' },
                 ease: 'power4.out'
             },
@@ -3629,9 +3627,9 @@ function setupSplashScreen() {
         )
 
         // Act 4: Portal Split + Camera Fly-Through into live site hero
-        .to(leftChars, { x: '-14vw', opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power3.in' }, 1.98)
-        .to(rightChars, { x: '14vw', opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power3.in' }, 1.98)
-        .to(canvas, { opacity: 0.8, scale: 20, duration: 0.85, ease: 'expo.inOut' }, 2.02)
+        .to(leftChars, { x: '-16vw', opacity: 0, duration: 0.44, ease: 'power3.in' }, 1.98)
+        .to(rightChars, { x: '16vw', opacity: 0, duration: 0.44, ease: 'power3.in' }, 1.98)
+        .to(canvas, { opacity: 0.85, scale: 20, duration: 0.85, ease: 'expo.inOut' }, 2.02)
         .to(voidChar, { scale: 14, opacity: 0, duration: 0.72, ease: 'expo.inOut' }, 2.04)
         .to(splashScreen, { '--splash-portal': '150%', duration: 0.82, ease: 'expo.inOut' }, 2.10);
 
