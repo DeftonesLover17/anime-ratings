@@ -2,7 +2,12 @@ const ratings = require('./rating-scale');
 const { createThemeController } = require('./theme');
 const { createMotionController } = require('./motion');
 const { createSite } = require('../site');
-const { ANIVOID_SYMBOL_PATH_D, createSymbolTransition } = require('../site/symbol-transition');
+const {
+    ANIVOID_SYMBOL_PATH_D,
+    createSymbolSubpaths,
+    renderSymbolCanvasFrame,
+    createSymbolTransition,
+} = require('../site/symbol-transition');
 const { imageUrl } = require('../shared/dom');
 const studioMetadata = require('../../shared/studio-metadata');
 const studioPresentation = require('../site/studio-presentation');
@@ -79,6 +84,8 @@ window.AnivoidUI = {
     bindLoginForm: (options) => bindLoginForm(window, { client: login, session, ...options }),
     site: createSite(window, motion.animate),
     symbolPathD: ANIVOID_SYMBOL_PATH_D,
+    createSymbolSubpaths,
+    renderSymbolCanvasFrame,
     symbolTransition,
     setTheme: theme.setTheme,
     setBackground: theme.setBackground,

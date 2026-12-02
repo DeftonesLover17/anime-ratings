@@ -1081,12 +1081,9 @@ button:not(:disabled):active {
     50% { opacity: .4; transform: scale(1.15); }
 }
 
-/* Editorial Awwwards Splash Screen (Geometric Canvas + Syne Typography + Radial Portal) */
+/* Editorial Awwwards Splash Screen (Geometric Canvas + Syne Typography) */
 #splash-screen {
-    --splash-portal: 0%;
     background-color: #07080d;
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 1.2%));
-    mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 1.2%));
     will-change: transform, opacity;
 }
 
