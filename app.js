@@ -3629,14 +3629,14 @@ function setupSplashScreen() {
         )
 
         // Act 4: Portal Split + Camera Fly-Through into live site hero
-        .to(leftChars, { x: '-14vw', opacity: 0, duration: 0.48, stagger: 0.03, ease: 'power3.in' }, 1.90)
-        .to(rightChars, { x: '14vw', opacity: 0, duration: 0.48, stagger: 0.03, ease: 'power3.in' }, 1.90)
-        .to(canvas, { opacity: 0.75, scale: 20, duration: 0.85, ease: 'expo.inOut' }, 1.94)
-        .to(voidChar, { scale: 14, opacity: 0, duration: 0.72, ease: 'expo.inOut' }, 1.96)
-        .to(splashScreen, { '--splash-portal': '150%', duration: 0.82, ease: 'expo.inOut' }, 2.02);
+        .to(leftChars, { x: '-14vw', opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power3.in' }, 1.98)
+        .to(rightChars, { x: '14vw', opacity: 0, duration: 0.45, stagger: 0.03, ease: 'power3.in' }, 1.98)
+        .to(canvas, { opacity: 0.8, scale: 20, duration: 0.85, ease: 'expo.inOut' }, 2.02)
+        .to(voidChar, { scale: 14, opacity: 0, duration: 0.72, ease: 'expo.inOut' }, 2.04)
+        .to(splashScreen, { '--splash-portal': '150%', duration: 0.82, ease: 'expo.inOut' }, 2.10);
 
     if (heroWrapper) {
-        timeline.to(heroWrapper, { scale: 1, duration: 0.90, ease: 'expo.out' }, 2.04);
+        timeline.to(heroWrapper, { scale: 1, duration: 0.90, ease: 'expo.out' }, 2.12);
     }
 
     splashScreen.addEventListener('click', () => {
