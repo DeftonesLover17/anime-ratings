@@ -3484,13 +3484,21 @@ function startApp() {
 
 // App execution trigger moved to the bottom of the file to prevent TDZ ReferenceErrors
 
-// Intro Splash Screen Logic (Auto-Transition + Click to Skip Fallback)
+// Intro Splash Screen Logic (Awwwards 4-Act GSAP Choreography + Click to Skip)
 function setupSplashScreen() {
     const splashScreen = document.getElementById('splash-screen');
     if (!splashScreen) return;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let transitioned = false;
+    let timeline = null;
+
     const finish = () => {
+        if (transitioned) return;
+        transitioned = true;
+        if (timeline) {
+            try { timeline.kill(); } catch (_) {}
+            timeline = null;
+        }
         splashScreen.classList.add('hidden');
         splashScreen.style.display = 'none';
         if (!window.location.hash || window.location.hash === '#featured-banner-wrapper' || window.location.hash === '#anime-grid-section') {
@@ -3513,17 +3521,74 @@ function setupSplashScreen() {
         if (window.initObserver) window.initObserver();
         if (window.initMotionSuite) window.initMotionSuite();
     };
-    const transitionOut = (instant = false) => {
+
+    if (reduced || !window.gsap) {
+        if (reduced) {
+            finish();
+        } else {
+            const fallbackTimer = setTimeout(finish, 1200);
+            splashScreen.addEventListener('click', () => { clearTimeout(fallbackTimer); finish(); }, { once: true });
+        }
+        return;
+    }
+
+    const slash = document.getElementById('splash-slash');
+    const symbolWrap = document.getElementById('splash-symbol-wrap');
+    const wordmarkWrap = document.getElementById('splash-wordmark-wrap');
+    const metas = splashScreen.querySelectorAll('.splash-meta');
+
+    timeline = window.gsap.timeline({ onComplete: finish });
+    timeline
+        // Act 1: Diagonal light slash
+        .fromTo(slash,
+            { opacity: 0, scaleX: 0, rotate: -38 },
+            { opacity: 1, scaleX: 1, duration: 0.42, ease: 'expo.out' }
+        )
+        // Act 2: Symbol expands from the diagonal cut
+        .fromTo(symbolWrap,
+            { opacity: 0, scale: 1.22, y: 18, clipPath: 'polygon(0 46%, 100% 18%, 100% 54%, 0 82%)' },
+            { opacity: 1, scale: 1, y: 18, clipPath: 'polygon(0 0%, 100% 0%, 100% 100%, 0 100%)', duration: 0.65, ease: 'power4.out' },
+            0.22
+        )
+        .to(slash, { opacity: 0, scaleX: 1.25, duration: 0.35, ease: 'power2.out' }, 0.48)
+        // Act 3: Symbol recedes as crown seal while ANIVØID wordmark reveals
+        .to(symbolWrap,
+            { scale: 0.56, y: -12, duration: 0.68, ease: 'expo.inOut' },
+            0.82
+        )
+        .fromTo(wordmarkWrap,
+            { opacity: 0, y: 24, clipPath: 'inset(100% 0 0 0)' },
+            { opacity: 1, y: 0, clipPath: 'inset(0% 0 0 0)', duration: 0.72, ease: 'expo.out' },
+            0.94
+        )
+        .fromTo(metas,
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: 'power3.out' },
+            1.12
+        )
+        // Act 4: Editorial hold, then curtain wipe up
+        .to([symbolWrap, wordmarkWrap, metas],
+            { y: -26, opacity: 0, duration: 0.42, ease: 'power3.in' },
+            2.12
+        )
+        .to(splashScreen,
+            { clipPath: 'inset(0 0 100% 0)', duration: 0.68, ease: 'expo.inOut' },
+            2.22
+        );
+
+    splashScreen.addEventListener('click', () => {
         if (transitioned) return;
-        transitioned = true;
-        if (reduced || instant) { finish(); return; }
-        document.getElementById('splash-logo')?.classList.add('splash-logo-warp-active');
-        splashScreen.classList.add('splash-warp-active');
-        setTimeout(finish, 950);
-    };
-    // Cinematic entrance: lets the logo letters assemble, then dissolves into the site
-    const timer = setTimeout(() => transitionOut(), reduced ? 0 : 2300);
-    splashScreen.addEventListener('click', () => { clearTimeout(timer); transitionOut(false); });
+        if (timeline) {
+            try { timeline.kill(); } catch (_) {}
+            timeline = null;
+        }
+        window.gsap.to(splashScreen, {
+            clipPath: 'inset(0 0 100% 0)',
+            duration: 0.38,
+            ease: 'expo.inOut',
+            onComplete: finish
+        });
+    }, { once: true });
 }
 
 // Initialise the interface elements and logic
