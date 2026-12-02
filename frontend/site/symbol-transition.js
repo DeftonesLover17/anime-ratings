@@ -124,10 +124,6 @@ function createSymbolTransition(browser) {
             ctx.scale(baseFit * anim.scale, baseFit * anim.scale);
             ctx.translate(-cx, -cy);
 
-            if (anim.glow > 0.01) {
-                ctx.shadowColor = symbolColor;
-                ctx.shadowBlur = 24 * anim.glow;
-            }
             if (anim.fill > 0.01) {
                 ctx.globalAlpha = anim.alpha * anim.fill;
                 ctx.fillStyle = symbolColor;
@@ -136,10 +132,9 @@ function createSymbolTransition(browser) {
             const traceAlpha = Math.max(0, 1 - anim.fill * 0.85) * anim.alpha;
             if (traceAlpha > 0.01 && anim.trace > 0) {
                 const len = 3200;
-                ctx.shadowBlur = 0;
                 ctx.globalAlpha = traceAlpha;
                 ctx.strokeStyle = symbolColor;
-                ctx.lineWidth = 4 / Math.max(anim.scale, 0.8);
+                ctx.lineWidth = Math.max(1.2, 4 / Math.max(anim.scale, 0.8));
                 ctx.lineJoin = 'round';
                 ctx.setLineDash([len, len]);
                 ctx.lineDashOffset = len * (1 - anim.trace);
@@ -155,8 +150,8 @@ function createSymbolTransition(browser) {
         applied = false;
 
         browser.gsap.set(curtain, {
-            clipPath: 'polygon(0 48%, 100% 18%, 100% 22%, 0 52%)',
-            opacity: 0.96
+            clipPath: 'polygon(0 50%, 100% 28%, 100% 28%, 0 50%)',
+            opacity: 0
         });
         browser.gsap.set(slash, { opacity: 0, scaleX: 0, rotate: -38 });
 
@@ -169,12 +164,19 @@ function createSymbolTransition(browser) {
             const detail = doc.getElementById('anime-detail-page');
             if (detail) {
                 detail.classList.remove('av-detail-entering');
-                browser.gsap.fromTo(
-                    detail,
-                    { scale: 1.045, transformOrigin: '50% 35%' },
-                    { scale: 1, duration: 0.56, ease: 'expo.out', clearProps: 'transform,transformOrigin' }
-                );
+                browser.gsap.set(detail, { scale: 1.045, transformOrigin: '50% 35%' });
             }
+        };
+
+        const revealDetailLanding = () => {
+            const detail = doc.getElementById('anime-detail-page');
+            if (!detail) return;
+            browser.gsap.to(detail, {
+                scale: 1,
+                duration: 0.72,
+                ease: 'expo.out',
+                clearProps: 'transform,transformOrigin'
+            });
         };
 
         activeTimeline = browser.gsap.timeline({
@@ -185,24 +187,26 @@ function createSymbolTransition(browser) {
         });
 
         activeTimeline
-            // Act 1: Diagonal blade closes scene + Path2D perimeter laser trace
-            .to(slash, { opacity: 1, scaleX: 1, duration: 0.22, ease: 'expo.out' }, 0)
+            // Act 1: Diagonal blade sweeps + dark curtain closes smoothly + Path2D perimeter laser trace
+            .to(slash, { opacity: 1, scaleX: 1, duration: 0.30, ease: 'expo.out' }, 0)
             .to(curtain, {
                 clipPath: 'polygon(0 0%, 100% 0%, 100% 100%, 0 100%)',
                 opacity: 1,
-                duration: 0.26,
+                duration: 0.34,
                 ease: 'expo.inOut'
             }, 0.02)
-            .to(anim, { trace: 1, duration: 0.28, ease: 'power3.inOut', onUpdate: drawFrame }, 0.04)
-            .to(anim, { fill: 1, scale: 1.02, angle: -2, duration: 0.20, ease: 'expo.out', onUpdate: drawFrame }, 0.14)
-            .to(slash, { opacity: 0, scaleX: 1.25, duration: 0.18, ease: 'power2.out' }, 0.20)
+            .to(anim, { trace: 1, duration: 0.38, ease: 'power3.inOut', onUpdate: drawFrame }, 0.05)
+            .to(anim, { fill: 1, scale: 1.03, angle: -2, duration: 0.26, ease: 'expo.out', onUpdate: drawFrame }, 0.22)
+            .to(slash, { opacity: 0, scaleX: 1.3, duration: 0.24, ease: 'power2.out' }, 0.28)
             // Swap DOM cleanly behind closed dark stage
-            .call(applyDetail, null, 0.28)
-            // Act 2: Pure symbol tension hold & glow
-            .to(anim, { scale: 0.95, angle: 2, glow: 1, duration: 0.14, ease: 'power2.inOut', onUpdate: drawFrame }, 0.30)
-            // Act 3: Vectorial 24x fly-through + tilted elliptical eye iris reveal into detail page
-            .to(anim, { scale: 24, angle: 12, glow: 0, alpha: 0, duration: 0.46, ease: 'expo.inOut', onUpdate: drawFrame }, 0.40)
-            .to(overlay, { '--st-iris': '160%', duration: 0.48, ease: 'expo.inOut' }, 0.40);
+            .call(applyDetail, null, 0.38)
+            // Act 2: Pure symbol tension hold in center
+            .to(anim, { scale: 0.94, angle: 2, duration: 0.22, ease: 'power2.inOut', onUpdate: drawFrame }, 0.40)
+            // Act 3: Vectorial 24x fly-through + smooth circular iris reveal synced with detail landing
+            .call(revealDetailLanding, null, 0.60)
+            .to(anim, { scale: 24, angle: 12, duration: 0.66, ease: 'expo.inOut', onUpdate: drawFrame }, 0.60)
+            .to(anim, { alpha: 0, duration: 0.36, ease: 'power2.in', onUpdate: drawFrame }, 0.88)
+            .to(overlay, { '--st-iris': '155%', duration: 0.68, ease: 'expo.inOut' }, 0.62);
     }
 
     return { canAnimate, play, cancel };

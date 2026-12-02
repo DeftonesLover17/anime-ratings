@@ -231,8 +231,9 @@ select option:checked {
     z-index: 9500;
     pointer-events: none;
     overflow: hidden;
-    -webkit-mask-image: radial-gradient(ellipse calc(var(--st-iris) * 1.15) calc(var(--st-iris) * 0.78) at 50% 50%, transparent 98%, #000 100%);
-    mask-image: radial-gradient(ellipse calc(var(--st-iris) * 1.15) calc(var(--st-iris) * 0.78) at 50% 50%, transparent 98%, #000 100%);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--st-iris), #000 calc(var(--st-iris) + 1.4%));
+    mask-image: radial-gradient(circle at 50% 50%, transparent var(--st-iris), #000 calc(var(--st-iris) + 1.4%));
+    will-change: opacity;
 }
 
 .av-st-curtain {

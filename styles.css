@@ -1085,8 +1085,8 @@ button:not(:disabled):active {
 #splash-screen {
     --splash-portal: 0%;
     background-color: #07080d;
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 0.6%));
-    mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 0.6%));
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 1.2%));
+    mask-image: radial-gradient(circle at 50% 50%, transparent var(--splash-portal), #000 calc(var(--splash-portal) + 1.2%));
     will-change: transform, opacity;
 }
 
