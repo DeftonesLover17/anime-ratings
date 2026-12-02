@@ -250,16 +250,13 @@ select option:checked {
     gap: 7px;
 }
 
-/* Exclusive Symbol-Only Transition (Canvas Path2D + Elliptical Eye Iris) */
+/* Exclusive Symbol-Only Transition (Canvas Path2D + Clean Void Backdrop) */
 .av-symbol-transition {
-    --st-iris: 0%;
     position: fixed;
     inset: 0;
     z-index: 9500;
     pointer-events: none;
     overflow: hidden;
-    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--st-iris), #000 calc(var(--st-iris) + 1.4%));
-    mask-image: radial-gradient(circle at 50% 50%, transparent var(--st-iris), #000 calc(var(--st-iris) + 1.4%));
     will-change: opacity;
 }
 
@@ -267,21 +264,7 @@ select option:checked {
     position: absolute;
     inset: 0;
     background: var(--av-bg, #07080d);
-    will-change: clip-path, opacity;
-}
-
-.av-st-slash {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: min(74vw, 680px);
-    height: 2px;
-    margin-left: calc(min(74vw, 680px) / -2);
-    margin-top: -1px;
-    background: linear-gradient(90deg, transparent 0%, var(--av-accent) 20%, #ffb09c 50%, var(--av-accent) 80%, transparent 100%);
-    transform-origin: center center;
-    opacity: 0;
-    pointer-events: none;
+    will-change: opacity;
 }
 
 .av-st-canvas {

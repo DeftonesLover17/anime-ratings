@@ -3544,38 +3544,26 @@ function setupSplashScreen() {
     const rightChars = Array.from(splashScreen.querySelectorAll('.splash-glyph[data-side="right"]'));
     const sideChars = [...leftChars, ...rightChars];
 
-    const SYMBOL_PATH_D = window.AnivoidUI?.symbolPathD || '';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = 775;
     const H = 584;
     let ctx = null;
-    let symbolPath = null;
-    const drawState = { trace: 0, fill: 0, glow: 1 };
+    let symbolAssets = null;
+    const drawState = { trace: 0, fill: 0, alpha: 1 };
 
     const renderCanvasSymbol = () => {
-        if (!ctx || !symbolPath) return;
+        if (!ctx || !symbolAssets) return;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.save();
         ctx.scale(dpr, dpr);
         ctx.translate(-279, 0);
-
-        if (drawState.fill > 0.01) {
-            ctx.globalAlpha = drawState.fill;
-            ctx.fillStyle = '#FF5738';
-            ctx.fill(symbolPath, 'evenodd');
-        }
-
-        const traceAlpha = Math.max(0, 1 - drawState.fill * 0.85);
-        if (traceAlpha > 0.01 && drawState.trace > 0) {
-            const totalLen = 3200;
-            ctx.globalAlpha = traceAlpha;
-            ctx.strokeStyle = '#ff856d';
-            ctx.lineWidth = 3.5;
-            ctx.lineJoin = 'round';
-            ctx.setLineDash([totalLen, totalLen]);
-            ctx.lineDashOffset = totalLen * (1 - drawState.trace);
-            ctx.stroke(symbolPath);
-            ctx.setLineDash([]);
+        if (typeof window.AnivoidUI?.renderSymbolCanvasFrame === 'function') {
+            window.AnivoidUI.renderSymbolCanvasFrame(ctx, symbolAssets, drawState, {
+                fillColor: '#FF5738',
+                traceColor: '#ff856d',
+                lineWidth: 3.5,
+                glowBlur: 8,
+            });
         }
         ctx.restore();
     };
@@ -3584,7 +3572,7 @@ function setupSplashScreen() {
         canvas.width = W * dpr;
         canvas.height = H * dpr;
         ctx = canvas.getContext('2d');
-        symbolPath = new Path2D(SYMBOL_PATH_D);
+        symbolAssets = window.AnivoidUI?.createSymbolSubpaths?.(Path2D) || null;
     }
 
     if (heroWrapper) {
@@ -3594,7 +3582,7 @@ function setupSplashScreen() {
 
     timeline = window.gsap.timeline({ onComplete: finish });
     timeline
-        // Act 1: Diagonal light slash + Path2D contour trace -> Solid slam
+        // Act 1: Diagonal light slash + proportional Path2D contour trace -> Solid slam
         .fromTo(slash,
             { opacity: 0, scaleX: 0, rotate: -38 },
             { opacity: 1, scaleX: 1, duration: 0.42, ease: 'expo.out' }
@@ -3626,12 +3614,12 @@ function setupSplashScreen() {
             0.94
         )
 
-        // Act 4: Portal Split + Camera Fly-Through into live site hero
+        // Act 4: Fly-through + seamless backdrop fade into live site hero (zero center hole)
         .to(leftChars, { x: '-16vw', opacity: 0, duration: 0.54, ease: 'power3.in' }, 2.22)
         .to(rightChars, { x: '16vw', opacity: 0, duration: 0.54, ease: 'power3.in' }, 2.22)
-        .to(canvas, { opacity: 0.85, scale: 20, duration: 1.02, ease: 'expo.inOut' }, 2.28)
+        .to(canvas, { opacity: 0, scale: 20, duration: 1.02, ease: 'expo.inOut' }, 2.28)
         .to(voidChar, { scale: 14, opacity: 0, duration: 0.88, ease: 'expo.inOut' }, 2.30)
-        .to(splashScreen, { '--splash-portal': '155%', duration: 1.0, ease: 'expo.inOut' }, 2.36);
+        .to(splashScreen, { opacity: 0, duration: 0.85, ease: 'power2.inOut' }, 2.40);
 
     if (heroWrapper) {
         timeline.to(heroWrapper, { scale: 1, duration: 1.05, ease: 'expo.out' }, 2.38);
@@ -3648,7 +3636,7 @@ function setupSplashScreen() {
             .to(leftChars, { x: '-10vw', opacity: 0, duration: 0.25, ease: 'power2.in' }, 0)
             .to(rightChars, { x: '10vw', opacity: 0, duration: 0.25, ease: 'power2.in' }, 0)
             .to([canvas, voidChar], { scale: 12, opacity: 0, duration: 0.42, ease: 'expo.inOut' }, 0)
-            .to(splashScreen, { '--splash-portal': '150%', duration: 0.44, ease: 'expo.inOut' }, 0.05);
+            .to(splashScreen, { opacity: 0, duration: 0.42, ease: 'power2.inOut' }, 0.06);
         if (heroWrapper) {
             skipTl.to(heroWrapper, { scale: 1, duration: 0.45, ease: 'expo.out' }, 0.06);
         }
