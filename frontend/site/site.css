@@ -47,7 +47,7 @@ body.av-app { background: var(--av-bg) !important; }
 .av-app button:disabled { cursor: default; }
 
 /* ==========================================================================
-   ANIVØID / Awwwards Select & Option Native Foundation
+   ANIVØID / Base nativa de select e option
    Eliminates OS white-on-white bug & elevates dropdowns to cinematic editorial standard
    ========================================================================== */
 .av-app select,
@@ -349,8 +349,8 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-app #grid-header-section :is(input,button) { font-family: var(--av-body); font-size: 12px; letter-spacing: 0; text-transform: none; min-height: 46px; }
 .av-app #grid-header-section input { border-radius: 3px; background: var(--av-surface); border-color: var(--av-line); color: var(--av-ink); }
 .av-app #grid-header-section #sort-select-container > button { border-radius: 12px; border-color: var(--av-line); color: var(--av-ink); background: transparent; transition: all 0.22s var(--av-ease); }
-/* toggle-filters-btn styled in Awwwards interaction suite below */
-/* open-add-anime styled in Awwwards interaction suite below */
+/* toggle-filters-btn estilizado na suíte de interação abaixo */
+/* open-add-anime estilizado na suíte de interação abaixo */
 .av-app #anime-grid-container,.av-studio-catalog { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 46px 26px; }
 .av-app #anime-grid-container.hidden { display: none; }
 .av-anime-card { min-width: 0; color: var(--av-ink); content-visibility: auto; contain-intrinsic-size: auto 560px; }
@@ -628,7 +628,7 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-recommendation p { font-size: 11px; color: var(--av-muted); margin-top: 8px; }
 .av-recommendation svg { width: 20px; height: 20px; flex-shrink: 0; margin-left: auto; }
 /* ==========================================================================
-   AWWWARDS COMMUNITY ACTIVITY WALL (MURAL DE ATIVIDADES)
+   MURAL DE ATIVIDADES DA COMUNIDADE
    ========================================================================== */
 
 .av-app #activities-section-wrapper {
@@ -1194,7 +1194,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     color: var(--av-ink);
 }
 
-/* Member Breakdown Cards - Awwwards Luxury Editorial Design */
+/* Cards de detalhamento dos membros */
 .av-app #detail-ratings-breakdown {
     display: grid;
     gap: 16px;
@@ -1321,7 +1321,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     flex-wrap: wrap;
 }
 
-/* Subdued Awwwards Micro-Badges for Breakdown Cards */
+/* Badges discretos dos cards de detalhamento */
 .av-app #detail-ratings-breakdown .premium-badge {
     display: inline-flex !important;
     align-items: center !important;
@@ -2187,7 +2187,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
 
 
 /* ==========================================================================
-   AWWWARDS INTERACTION ARCHITECTURE: BUTTON HOVERS & MICRO-CHOREOGRAPHY (v3.0)
+   INTERAÇÕES DE BOTÕES E MICRO-ANIMAÇÕES
    ========================================================================== */
 
 /* 1. PRIMARY EXECUTIVE ACTION BUTTON (+ Adicionar Anime) */

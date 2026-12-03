@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ANIVØID / Thermal Filmstrip — Horizontal Episode Ratings Strip (Awwwards)
+   ANIVØID / Faixa horizontal de notas por episódio
    Zero magnetism. Strict Swiss grid alignment anchored to the poster baseline.
    ========================================================================== */
 
@@ -455,7 +455,7 @@
     font-weight: 600;
 }
 
-/* Awwwards Hover & Editorial Focus Dimming (Fine Pointer Only — Zero Magnetism) */
+/* Destaque de foco e hover apenas em ponteiro fino */
 @media (hover: hover) and (pointer: fine) {
     .av-ep-grid:has(.av-ep-cell:hover) .av-ep-cell:not(:hover) {
         opacity: 0.54;

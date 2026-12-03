@@ -1081,7 +1081,7 @@ button:not(:disabled):active {
     50% { opacity: .4; transform: scale(1.15); }
 }
 
-/* Editorial Awwwards Splash Screen (Geometric Canvas + Syne Typography) */
+/* Tela de abertura editorial (Canvas geométrico + tipografia Syne) */
 #splash-screen {
     background-color: #07080d;
     will-change: transform, opacity;
