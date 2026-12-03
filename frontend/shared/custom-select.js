@@ -6,7 +6,7 @@ const { escapeHtml } = require('./dom');
 let selectCounter = 0;
 
 /**
- * Transforms a native <select> into an Awwwards-tier animated glass dropdown drawer.
+ * Transforma um <select> nativo em um dropdown animado.
  *
  * Keeps the native <select> visually hidden but fully synchronized in the DOM for:
  *  - Form submissions & native change handlers

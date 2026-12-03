@@ -3129,7 +3129,7 @@ function showRegistrationGate() {
 // --- DOM ELEMENTS AND EVENT LISTENERS ---
 
 // ==========================================================================
-// AWWWARDS MOTION SUITE: LENIS SMOOTH SCROLL & GSAP CREATIVE CHOREOGRAPHY
+// Suíte de animações: Lenis smooth scroll e coreografia GSAP
 // ==========================================================================
 
 function initMotionSuite() {
@@ -3741,7 +3741,7 @@ function initUI() {
         });
     }
 
-    // Modal Control: Add Friend Modal (Awwwards Studio)
+    // Controle do modal: adicionar amigo
     const addFriendModal = document.getElementById('add-friend-modal');
     const openAddFriendBtn = document.getElementById('open-add-friend');
     const closeAddFriendBtn = document.getElementById('close-add-friend');
@@ -4380,7 +4380,7 @@ function closeDropdownAnimated(listEl, triggerEl, onClosed) {
     }, 160);
 }
 
-// Custom select dropdown component renderer matching Awwwards-tier micro-physics design system
+// Renderizador de select customizado com micro-animações
 function renderCustomDropdown(container, options, currentValue, onChange, isCompact = false, disabled = false, usePortal = false) {
     const containerId = typeof container === 'string' ? container : (container?.id || '');
     if (typeof container === 'string') {

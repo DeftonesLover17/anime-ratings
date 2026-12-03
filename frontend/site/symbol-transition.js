@@ -1,4 +1,4 @@
-// Exclusive Awwwards symbol-only transition & shared vector renderer.
+// Transição vetorial exclusiva do símbolo e renderizador compartilhado.
 // Splits ANIVOID_SYMBOL_PATH_D into proportional subpaths and renders via Path2D
 // so razor blades trace cleanly on screen and stay sharp up to a 22x fly-through.
 
