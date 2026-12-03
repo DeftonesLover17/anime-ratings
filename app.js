@@ -4341,6 +4341,11 @@ function renderCircularRating(containerId, score) {
 
 // Smooth animated dropdown closing helper honoring reduced motion
 function closeDropdownAnimated(listEl, triggerEl, onClosed) {
+    if (typeof listEl?.__close === 'function') {
+        listEl.__close();
+        onClosed?.();
+        return;
+    }
     if (listEl?.id === 'friends-dropdown') {
         return window.AnivoidUI.account.close().then(() => { if (onClosed) onClosed(); });
     }

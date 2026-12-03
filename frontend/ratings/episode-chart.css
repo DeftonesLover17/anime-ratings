@@ -206,17 +206,36 @@
     transition: color 0.2s ease;
 }
 
-select.av-ep-toggle-btn {
-    appearance: none;
-    padding-inline-end: 28px;
+.av-ep-toggle:has([aria-expanded="true"]) {
+    z-index: 5;
+}
+.av-ep-person-picker {
     min-width: 0;
-    text-align: center;
+    z-index: 1;
 }
-.av-ep-toggle-btn option {
+.av-ep-person-picker .av-ep-toggle-btn {
+    width: 100%;
+    box-shadow: none;
+    gap: 8px;
+}
+.av-ep-person-picker .av-trigger-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.av-ep-person-picker .select-options-list {
+    width: max-content;
+    min-width: max(100%, 10rem);
+    max-width: min(17rem, calc(100vw - 2rem));
+    left: auto;
+    right: 0;
     background: var(--av-surface);
-    color: var(--av-ink);
+    border-color: var(--av-line);
 }
-.av-ep-toggle-btn[hidden],
+.av-ep-person-picker .av-option-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.av-ep-person-picker[hidden],
 .av-ep-footer [hidden] {
     display: none;
 }
@@ -693,8 +712,21 @@ select.av-ep-toggle-btn {
         justify-content: stretch;
     }
 
-    .av-ep-toggle-btn {
+    .av-ep-controls:has(.av-ep-pager:not([hidden])) .av-ep-toggle {
+        flex-basis: 100%;
+    }
+
+    .av-ep-person-picker .select-options-list {
+        left: 0;
+        right: auto;
+    }
+
+    .av-ep-person-picker,
+    .av-ep-toggle > .av-ep-toggle-btn {
         flex: 1 1 0;
+    }
+
+    .av-ep-toggle-btn {
         max-width: none;
         min-height: 44px;
         font-size: 11px;

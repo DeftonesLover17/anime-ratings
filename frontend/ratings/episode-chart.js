@@ -1,4 +1,5 @@
 const { parseScore } = require('./model');
+const { createAwwwardsSelect } = require('../shared/custom-select');
 const { element, escapeHtml: e, formatScore, arrow } = require('../shared/dom');
 const {
     buildEpisodeChartData,
@@ -51,7 +52,7 @@ function createEpisodeChart(host, initialModel, initialProfileId) {
                 </div>
                 <div class="av-ep-toggle" role="group" aria-label="Origem das notas por episódio" data-ep-toggle>
                     <span class="av-ep-toggle-thumb" aria-hidden="true" data-ep-thumb></span>
-                    <select class="av-ep-toggle-btn" data-ep-mode="profile" aria-label="Ver notas por pessoa"></select>
+                    <select data-ep-mode="profile" aria-label="Ver notas por pessoa"></select>
                     <button type="button" class="av-ep-toggle-btn" data-ep-mode="average" aria-pressed="false">Média geral</button>
                 </div>
             </div>
@@ -72,6 +73,11 @@ function createEpisodeChart(host, initialModel, initialProfileId) {
     const toggleEl = root.querySelector('[data-ep-toggle]');
     const thumbEl = root.querySelector('[data-ep-thumb]');
     const personSelect = root.querySelector('[data-ep-mode="profile"]');
+    const personPicker = createAwwwardsSelect(personSelect, {
+        className: 'av-ep-person-picker',
+        triggerClass: 'av-ep-toggle-btn',
+        placeholder: 'Escolher pessoa',
+    });
     const averageBtn = root.querySelector('[data-ep-mode="average"]');
     const gridEl = root.querySelector('[data-ep-grid]');
     const inspectEl = root.querySelector('[data-ep-inspect]');
@@ -89,7 +95,7 @@ function createEpisodeChart(host, initialModel, initialProfileId) {
         cancelAnimationFrame(rafThumb);
         rafThumb = requestAnimationFrame(() => {
             if (disposed) return;
-            const activeBtn = mode === 'average' || !personId ? averageBtn : personSelect;
+            const activeBtn = mode === 'average' || !personId ? averageBtn : personPicker.wrap;
             if (!activeBtn || activeBtn.hidden) {
                 thumbEl.style.opacity = '0';
                 return;
@@ -233,16 +239,13 @@ function createEpisodeChart(host, initialModel, initialProfileId) {
 
         // Toggle labels & state
         const options = model.people.map(person => new Option(person.name, person.id));
-        if (mode === 'average') {
-            const prompt = new Option('Escolher pessoa', '');
-            prompt.disabled = true;
-            options.unshift(prompt);
-        }
         personSelect.replaceChildren(...options);
         personSelect.value = mode === 'profile' ? personId : '';
-        personSelect.hidden = !data.hasProfile;
-        personSelect.title = mode === 'profile' ? profileOwnerLabel() : 'Escolher pessoa';
-        personSelect.classList.toggle('is-active', mode === 'profile');
+        personPicker.wrap.hidden = !data.hasProfile;
+        personPicker.trigger.setAttribute('aria-label', mode === 'profile'
+            ? 'Ver notas por pessoa, ' + profileOwnerLabel()
+            : 'Escolher pessoa para ver as notas');
+        personPicker.trigger.classList.toggle('is-active', mode === 'profile');
         averageBtn.setAttribute('aria-pressed', String(mode === 'average'));
         averageBtn.classList.toggle('is-active', data.mode === 'average');
 
@@ -399,6 +402,7 @@ function createEpisodeChart(host, initialModel, initialProfileId) {
         },
         destroy() {
             disposed = true;
+            personPicker.destroy();
             cancelAnimationFrame(rafThumb);
             cancelAnimationFrame(rafWave);
             clearTimeout(waveTimer);

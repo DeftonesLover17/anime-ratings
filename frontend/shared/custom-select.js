@@ -59,6 +59,7 @@ function createAwwwardsSelect(selectEl, options = {}) {
     trigger.id = triggerId;
     trigger.type = 'button';
     trigger.className = 'av-custom-select-trigger' + (options.triggerClass ? ` ${options.triggerClass}` : '');
+    trigger.setAttribute('role', 'combobox');
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', listId);
@@ -93,11 +94,12 @@ function createAwwwardsSelect(selectEl, options = {}) {
     list.__dropdownContainer = wrap;
 
     let highlightedIndex = -1;
+    let closeTimer;
     let typeAheadBuffer = '';
     let typeAheadTimeout = null;
 
     function getSelectedOption() {
-        return selectEl.options[selectEl.selectedIndex] || selectEl.options[0] || null;
+        return selectEl.options[selectEl.selectedIndex] || null;
     }
 
     function updateTriggerText() {
@@ -115,7 +117,7 @@ function createAwwwardsSelect(selectEl, options = {}) {
         const items = list.querySelectorAll('.av-dropdown-item');
         if (!items.length) {
             highlightedIndex = -1;
-            list.removeAttribute('aria-activedescendant');
+            trigger.removeAttribute('aria-activedescendant');
             return;
         }
 
@@ -128,7 +130,7 @@ function createAwwwardsSelect(selectEl, options = {}) {
             const isHighlighted = idx === highlightedIndex;
             item.classList.toggle('av-option-highlighted', isHighlighted);
             if (isHighlighted) {
-                list.setAttribute('aria-activedescendant', item.id);
+                trigger.setAttribute('aria-activedescendant', item.id);
                 if (scrollIntoView) {
                     item.scrollIntoView({ block: 'nearest' });
                 }
@@ -142,7 +144,7 @@ function createAwwwardsSelect(selectEl, options = {}) {
         const chev = trigger.querySelector('.select-chevron');
         if (chev) chev.style.transform = '';
         trigger.setAttribute('aria-expanded', 'false');
-        list.removeAttribute('aria-activedescendant');
+        trigger.removeAttribute('aria-activedescendant');
 
         if (isReducedMotion()) {
             list.classList.add('hidden');
@@ -151,13 +153,14 @@ function createAwwwardsSelect(selectEl, options = {}) {
         }
 
         list.classList.add('av-closing');
-        setTimeout(() => {
+        closeTimer = setTimeout(() => {
             list.classList.add('hidden');
             list.classList.remove('flex', 'av-closing');
         }, 160);
     }
 
     function open() {
+        clearTimeout(closeTimer);
         // Dismiss other open dropdowns across the site
         document.querySelectorAll('.select-options-list:not(.hidden)').forEach(el => {
             if (el !== list && typeof el.__close === 'function') {
@@ -210,6 +213,7 @@ function createAwwwardsSelect(selectEl, options = {}) {
         Array.from(selectEl.options).forEach((opt, idx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
+            btn.tabIndex = -1;
             btn.id = `${listId}-opt-${idx}`;
             btn.className = 'av-dropdown-item';
             btn.setAttribute('role', 'option');
@@ -246,7 +250,7 @@ function createAwwwardsSelect(selectEl, options = {}) {
     // Trigger Click Handler
     const onTriggerClick = (e) => {
         e.stopPropagation();
-        if (list.classList.contains('hidden')) {
+        if (trigger.getAttribute('aria-expanded') === 'false') {
             open();
         } else {
             close();
@@ -256,7 +260,7 @@ function createAwwwardsSelect(selectEl, options = {}) {
 
     // Keyboard Navigation for Trigger & List
     const onTriggerKeyDown = (e) => {
-        const isClosed = list.classList.contains('hidden');
+        const isClosed = trigger.getAttribute('aria-expanded') === 'false';
 
         if (isClosed) {
             if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
@@ -327,8 +331,9 @@ function createAwwwardsSelect(selectEl, options = {}) {
     // Dynamic Mutation Observer for Options
     const observer = new MutationObserver(() => {
         updateTriggerText();
-        if (!list.classList.contains('hidden')) {
+        if (trigger.getAttribute('aria-expanded') === 'true') {
             rebuildList();
+            setHighlighted(Math.max(selectEl.selectedIndex, 0), false);
         }
     });
     observer.observe(selectEl, {
@@ -361,6 +366,8 @@ function createAwwwardsSelect(selectEl, options = {}) {
             rebuildList();
         },
         destroy: () => {
+            clearTimeout(closeTimer);
+            clearTimeout(typeAheadTimeout);
             trigger.removeEventListener('click', onTriggerClick);
             trigger.removeEventListener('keydown', onTriggerKeyDown);
             document.removeEventListener('click', onDocClick);
