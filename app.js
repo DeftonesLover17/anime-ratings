@@ -1129,7 +1129,8 @@ class AppState {
             }
             r.updatedAt = new Date().toISOString();
             if (parseFloat(ratingVal) > 0) {
-                this.recordActivity('rating', anime, `avaliou com nota ${r.overall}`, friendId);
+                const score = r.episodeRatings[epNum].toFixed(1).replace('.', ',');
+                this.recordActivity('rating', anime, `deu nota ${score} ao episódio ${epNum}`, friendId);
             }
             
             this.save();
@@ -2892,7 +2893,7 @@ function renderPlayerProfileModal(profileId = state.currentFriendId) {
         item.addEventListener('click', () => {
             const id = item.dataset.animeId;
             closePlayerProfileModal({ immediate: true, restoreFocus: false });
-            if (id) openAnimeDetail(id);
+            if (id) openAnimeDetail(id, true, user.id);
         });
     });
 
@@ -3911,7 +3912,7 @@ function renderFriendsDropdown() {
         renderAnimeGrid();
         renderFeaturedBanner();
         window.AnivoidUI.account.close({ animate: event.detail > 0 });
-        if (state.activeDetailAnimeId) openAnimeDetail(state.activeDetailAnimeId);
+        if (state.activeDetailAnimeId) openAnimeDetail(state.activeDetailAnimeId, true, friend.id);
     }, getUserBadgesHtml);
 }
 
@@ -4657,12 +4658,17 @@ function updateAnimeDetailView(animeId) {
 // Open Detail Page
 let detailReturnContext = null;
 
-function openAnimeDetail(animeId, animate = true) {
+function openAnimeDetail(animeId, animate = true, episodeProfileId) {
     const targetAnime = state.animes.find(anime => anime.id === animeId);
     if (!targetAnime) return;
     window.AnivoidUI?.animeLogoPresentation?.preloadAnimeLogo?.(targetAnime, 'high');
     const returnHash = window.location.hash;
-    const update = () => showAnimeDetail(animeId, returnHash);
+    const update = () => {
+        if (episodeProfileId !== undefined || state.activeDetailAnimeId !== animeId) {
+            window.AnivoidUI.site.beginEpisodeVisit(episodeProfileId || state.currentFriendId);
+        }
+        showAnimeDetail(animeId, returnHash);
+    };
     if (state.activeDetailAnimeId === animeId) update();
     else window.AnivoidUI.site.navigation.anime(animeId, update, animate === true);
 }

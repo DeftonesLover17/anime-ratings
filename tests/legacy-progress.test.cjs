@@ -21,7 +21,11 @@ test('editing a score preserves the complete legacy watched count', () => {
         animes: [{ id: 'a', episodes: 3, ratings: { alice: rating } }],
         initFriendRatingIfMissing() {},
         save() {},
-        recordActivity() {},
+        recordActivity(type, anime, details, id) {
+            assert.equal(type, 'rating');
+            assert.equal(id, 'alice');
+            assert.equal(details, 'deu nota 8,8 ao episódio 1');
+        },
         calculateUserOverallFromEpisodes() {
             return 8;
         },
@@ -31,7 +35,7 @@ test('editing a score preserves the complete legacy watched count', () => {
         'a',
         'alice',
         1,
-        9,
+        8.8,
     );
     assert.equal(rating.episodesWatched, 3);
     assert.deepEqual(rating.watchedEpisodesMap, { 1: true, 2: true, 3: true });

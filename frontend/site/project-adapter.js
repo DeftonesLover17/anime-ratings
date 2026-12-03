@@ -207,13 +207,14 @@ function createProjectAdapter(project, site) {
     function renderEpisodeChart(host, anime, readOnly) {
         const id = anime.id,
             profileId = state.currentFriendId || '';
-        const isOwnProfile = Boolean(profileId) && profileId === viewer();
+        const viewerId = viewer();
+        const isOwnProfile = Boolean(profileId) && profileId === viewerId;
         site.renderEpisodeChart(host, {
             anime,
             getAnime: () => animeById(id) || anime,
             profileId,
-            profileName: userName(profileId),
-            isOwnProfile,
+            viewerId,
+            people: state.friends.map(({ id, name }) => ({ id, name: id === viewerId ? 'Você' : name })),
             readOnly: readOnly ?? !isOwnProfile,
         });
     }

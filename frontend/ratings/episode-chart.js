@@ -1,3 +1,4 @@
+const { parseScore } = require('./model');
 const { element, escapeHtml: e, formatScore, arrow } = require('../shared/dom');
 const {
     buildEpisodeChartData,
@@ -20,10 +21,10 @@ function voteLabel(count) {
     return count === 1 ? '1 voto' : `${count} votos`;
 }
 
-function createEpisodeChart(host, initialModel, shared = {}) {
+function createEpisodeChart(host, initialModel, initialProfileId) {
     let model = initialModel;
     let disposed = false;
-    let hoveredEpisode = null;
+    let pinnedEpisode = null;
     let activeEpisode = Number(model.selectedEpisode) || 1;
     let viewport = detectViewport(window);
     let pageIndex = 0;
@@ -32,8 +33,8 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     let waveTimer = 0;
 
     const identity = `${model.anime.id}:${model.profileId || ''}`;
-    let mode = shared.chartMode || (model.profileId ? 'profile' : 'average');
-    if (!model.profileId) mode = 'average';
+    let personId = initialProfileId || model.profileId;
+    let mode = personId ? 'profile' : 'average';
 
     const root = element(`<div class="av-ep-strip">
         <div class="av-ep-header">
@@ -48,15 +49,19 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                     <span class="av-ep-page-label" data-ep-page-label></span>
                     <button type="button" class="av-ep-page-btn" data-ep-page="1" aria-label="Próximo bloco de episódios">${arrow('right')}</button>
                 </div>
-                <div class="av-ep-toggle" role="tablist" aria-label="Origem das notas por episódio" data-ep-toggle>
+                <div class="av-ep-toggle" role="group" aria-label="Origem das notas por episódio" data-ep-toggle>
                     <span class="av-ep-toggle-thumb" aria-hidden="true" data-ep-thumb></span>
-                    <button type="button" class="av-ep-toggle-btn" role="tab" data-ep-mode="profile" aria-selected="false"></button>
-                    <button type="button" class="av-ep-toggle-btn" role="tab" data-ep-mode="average" aria-selected="false">Média geral</button>
+                    <select class="av-ep-toggle-btn" data-ep-mode="profile" aria-label="Ver notas por pessoa"></select>
+                    <button type="button" class="av-ep-toggle-btn" data-ep-mode="average" aria-pressed="false">Média geral</button>
                 </div>
             </div>
         </div>
         <div class="av-ep-grid" role="group" aria-label="Notas por episódio" data-ep-grid></div>
-        <div class="av-ep-inspect" role="status" aria-live="polite" data-ep-inspect></div>
+        <div class="av-ep-footer">
+            <div class="av-ep-inspect" role="status" data-ep-inspect></div>
+            <details class="av-ep-friends" hidden><summary></summary><ul></ul></details>
+            <button class="av-ep-edit" type="button" hidden>Avaliar episódio</button>
+        </div>
     </div>`);
 
     const metaEl = root.querySelector('[data-ep-meta]');
@@ -66,7 +71,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     const nextPageBtn = root.querySelector('[data-ep-page="1"]');
     const toggleEl = root.querySelector('[data-ep-toggle]');
     const thumbEl = root.querySelector('[data-ep-thumb]');
-    const profileBtn = root.querySelector('[data-ep-mode="profile"]');
+    const personSelect = root.querySelector('[data-ep-mode="profile"]');
     const averageBtn = root.querySelector('[data-ep-mode="average"]');
     const gridEl = root.querySelector('[data-ep-grid]');
     const inspectEl = root.querySelector('[data-ep-inspect]');
@@ -74,15 +79,17 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     let latestData = null;
 
     const currentAnime = () => (typeof model.getAnime === 'function' ? model.getAnime() : model.anime) || model.anime;
-    const profileShortLabel = () => (model.isOwnProfile ? 'Sua nota' : `Nota de ${model.profileName || 'Perfil'}`);
-    const profileOwnerLabel = () => (model.isOwnProfile ? 'Sua nota' : model.profileName || 'Perfil');
+    const editBtn = root.querySelector('.av-ep-edit');
+    const friendsPanel = root.querySelector('.av-ep-friends');
+    const selectedPerson = () => model.people.find(person => person.id === personId);
+    const profileOwnerLabel = () => selectedPerson()?.name || 'Perfil';
 
     function syncThumb() {
         if (disposed || !thumbEl || !toggleEl) return;
         cancelAnimationFrame(rafThumb);
         rafThumb = requestAnimationFrame(() => {
             if (disposed) return;
-            const activeBtn = mode === 'average' || !model.profileId ? averageBtn : profileBtn;
+            const activeBtn = mode === 'average' || !personId ? averageBtn : personSelect;
             if (!activeBtn || activeBtn.hidden) {
                 thumbEl.style.opacity = '0';
                 return;
@@ -97,52 +104,48 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         });
     }
 
-    function renderInspect(epNumber = hoveredEpisode) {
-        if (!latestData || !inspectEl) return;
-        if (epNumber !== null) {
-            const item = latestData.episodes.find((entry) => entry.episode === epNumber);
-            if (item) {
-                const epTag = `EP ${padEpisode(item.episode, latestData.total)}`;
-                const parts = [`<strong class="av-ep-inspect-ep">${epTag}</strong>`];
-
-                if (latestData.mode === 'profile') {
-                    if (item.profileScore !== null) {
-                        parts.push(
-                            `<span class="av-ep-inspect-primary" data-tone="${item.tone}">${e(profileOwnerLabel())}: <b>${formatScore(item.profileScore)}</b>${item.perfect ? ' ✦' : ''}</span>`,
-                        );
-                    } else if (item.watched) {
-                        parts.push(`<span class="av-ep-inspect-muted">${e(profileOwnerLabel())}: assistido, sem nota</span>`);
-                    } else {
-                        parts.push(`<span class="av-ep-inspect-muted">${e(profileOwnerLabel())}: sem nota</span>`);
-                    }
-                    if (item.voteCount > 0 && item.averageScore !== null) {
-                        parts.push(
-                            `<span class="av-ep-inspect-secondary">Média geral: <b>${formatScore(item.averageScore)}</b> (${voteLabel(item.voteCount)})</span>`,
-                        );
-                    }
-                } else {
-                    if (item.voteCount > 0 && item.averageScore !== null) {
-                        parts.push(
-                            `<span class="av-ep-inspect-primary" data-tone="${item.tone}">Média geral: <b>${formatScore(item.averageScore)}</b>${item.perfect ? ' ✦' : ''} <em>(${voteLabel(item.voteCount)})</em></span>`,
-                        );
-                    } else {
-                        parts.push(`<span class="av-ep-inspect-muted">Média geral: sem avaliações</span>`);
-                    }
-                    if (latestData.hasProfile) {
-                        if (item.profileScore !== null) {
-                            parts.push(
-                                `<span class="av-ep-inspect-secondary">${e(profileOwnerLabel())}: <b>${formatScore(item.profileScore)}</b></span>`,
-                            );
-                        } else if (item.watched) {
-                            parts.push(`<span class="av-ep-inspect-secondary">${e(profileOwnerLabel())}: assistido</span>`);
-                        }
-                    }
+    function renderInspect() {
+        if (!latestData) return;
+        const item = latestData.episodes.find(entry => entry.episode === pinnedEpisode);
+        const own = personId === model.viewerId;
+        editBtn.hidden = !item || mode !== 'profile' || !own || model.readOnly;
+        friendsPanel.hidden = true;
+        friendsPanel.open = false;
+        if (item) {
+            const parts = [`<strong class="av-ep-inspect-ep">EP ${padEpisode(item.episode, latestData.total)}</strong>`];
+            const ratings = currentAnime().ratings || {};
+            if (mode === 'profile') {
+                const who = e(profileOwnerLabel());
+                let status = `${who} ainda não marcou como assistido`;
+                if (item.profileScore !== null) status = `${who} assistiu e deu nota <b>${formatScore(item.profileScore)}</b>`;
+                else if (item.watched) status = `${who} assistiu, sem nota`;
+                parts.push(`<span class="av-ep-inspect-primary" data-tone="${item.tone}">${status}</span>`);
+                if (!own && model.viewerId) {
+                    const myScore = parseScore(ratings[model.viewerId]?.episodeRatings?.[item.episode]);
+                    parts.push(`<span>Sua nota: <b>${formatScore(myScore)}</b></span>`);
                 }
-
-                inspectEl.innerHTML = parts.join('<span class="av-ep-inspect-sep" aria-hidden="true">·</span>');
-                inspectEl.dataset.active = 'true';
-                return;
             }
+            parts.push(item.voteCount
+                ? `<span>Média geral: <b>${formatScore(item.averageScore)}</b> (${voteLabel(item.voteCount)})</span>`
+                : '<span>Média geral: sem avaliações</span>');
+            if (own || mode === 'average') {
+                const notices = [];
+                for (const person of model.people) {
+                    if (person.id === model.viewerId) continue;
+                    const score = parseScore(ratings[person.id]?.episodeRatings?.[item.episode]);
+                    if (typeof score === 'number') notices.push(`${e(person.name)} assistiu e deu nota <b>${formatScore(score)}</b>`);
+                }
+                if (notices.length === 1) parts.push(`<span>${notices[0]}</span>`);
+                if (notices.length > 1) {
+                    friendsPanel.hidden = false;
+                    friendsPanel.querySelector('summary').textContent = `${notices.length} amigos avaliaram`;
+                    friendsPanel.querySelector('ul').innerHTML = notices.map(line => `<li>${line}</li>`).join('');
+                }
+            }
+            editBtn.textContent = item.profileScore === null ? 'Avaliar episódio' : 'Editar minha nota';
+            inspectEl.innerHTML = parts.join('<span class="av-ep-inspect-sep" aria-hidden="true">·</span>');
+            inspectEl.dataset.active = 'true';
+            return;
         }
 
         inspectEl.dataset.active = 'false';
@@ -152,11 +155,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             return;
         }
         if (stats.ratedCount === 0) {
-            inspectEl.innerHTML = `<span class="av-ep-inspect-muted">${
-                latestData.mode === 'profile' && !model.readOnly
-                    ? 'Nenhum episódio avaliado ainda — clique em um episódio para começar.'
-                    : 'Nenhuma nota individual por episódio registrada ainda.'
-            }</span>`;
+            inspectEl.innerHTML = '<span>Nenhuma nota individual por episódio registrada ainda.</span>';
             return;
         }
 
@@ -172,7 +171,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             );
         }
         summary.push(
-            `<span class="av-ep-inspect-hint">${model.readOnly ? 'Clique em um episódio para ver no painel' : 'Clique em um episódio para avaliar'}</span>`,
+            `<span class="av-ep-inspect-hint">Selecione um episódio para ver as notas</span>`,
         );
         inspectEl.innerHTML = summary.join('<span class="av-ep-inspect-sep" aria-hidden="true">·</span>');
     }
@@ -197,8 +196,12 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     function render({ animate = false } = {}) {
         if (disposed) return;
         const anime = currentAnime();
+        if (!selectedPerson()) {
+            personId = model.people.find(person => person.id === model.profileId)?.id || model.people[0]?.id;
+            if (!personId) mode = 'average';
+        }
         const data = buildEpisodeChartData(anime, {
-            profileId: model.profileId || '',
+            profileId: personId || '',
             mode,
             page: pageIndex,
             viewport,
@@ -229,14 +232,18 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         }
 
         // Toggle labels & state
-        const labelText = profileShortLabel();
-        profileBtn.textContent = labelText;
-        profileBtn.title = labelText;
-        profileBtn.hidden = !data.hasProfile;
-        profileBtn.setAttribute('aria-selected', String(data.mode === 'profile'));
-        profileBtn.classList.toggle('is-active', data.mode === 'profile');
-
-        averageBtn.setAttribute('aria-selected', String(data.mode === 'average'));
+        const options = model.people.map(person => new Option(person.name, person.id));
+        if (mode === 'average') {
+            const prompt = new Option('Escolher pessoa', '');
+            prompt.disabled = true;
+            options.unshift(prompt);
+        }
+        personSelect.replaceChildren(...options);
+        personSelect.value = mode === 'profile' ? personId : '';
+        personSelect.hidden = !data.hasProfile;
+        personSelect.title = mode === 'profile' ? profileOwnerLabel() : 'Escolher pessoa';
+        personSelect.classList.toggle('is-active', mode === 'profile');
+        averageBtn.setAttribute('aria-pressed', String(mode === 'average'));
         averageBtn.classList.toggle('is-active', data.mode === 'average');
 
         // Pager (ONLY visible when episodes overflow capacity!)
@@ -258,17 +265,17 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             .map((item, idx) => {
                 const epCode = padEpisode(item.episode, data.total);
                 const scoreText = item.score !== null ? formatScore(item.score) : '—';
-                const isSelected = item.episode === activeEpisode;
+                const isSelected = item.episode === (pinnedEpisode ?? activeEpisode);
                 const delayMs = Math.min(idx * 10, 180);
                 const ariaDesc = item.score !== null
                     ? `Episódio ${item.episode}, ${modeDescriptor}: nota ${scoreText}${item.perfect ? ' perfeita' : ''}`
-                    : `Episódio ${item.episode}, ${modeDescriptor}: sem nota`;
+                    : `Episódio ${item.episode}, ${modeDescriptor}: ${data.mode === 'profile' && item.watched ? 'assistido, sem nota' : 'sem nota'}`;
                 const badgeMarkup = item.perfect
                     ? '<span class="av-ep-cell-star" aria-hidden="true">✦</span>'
                     : data.mode === 'profile' && item.watched && item.score === null
                       ? '<span class="av-ep-cell-seen" aria-hidden="true"></span>'
                       : '';
-                return `<button type="button" class="av-ep-cell${isSelected ? ' is-selected' : ''}" data-episode="${item.episode}" data-tone="${item.tone}" data-rated="${item.score !== null}" style="--ep-ratio:${item.ratio};--ep-delay:${delayMs}ms" aria-label="${e(ariaDesc)}">
+                return `<button type="button" class="av-ep-cell${isSelected ? ' is-selected' : ''}" aria-pressed="${item.episode === pinnedEpisode}" data-episode="${item.episode}" data-tone="${item.tone}" data-rated="${item.score !== null}" style="--ep-ratio:${item.ratio};--ep-delay:${delayMs}ms" aria-label="${e(ariaDesc)}">
                     <span class="av-ep-cell-bar" aria-hidden="true"></span>
                     <span class="av-ep-cell-wave" aria-hidden="true"></span>
                     <span class="av-ep-cell-head"><span class="av-ep-cell-num">E${epCode}</span>${badgeMarkup}</span>
@@ -277,19 +284,9 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             })
             .join('');
 
-        renderInspect(hoveredEpisode);
+        renderInspect();
         syncThumb();
         if (animate) triggerWave();
-    }
-
-    function setMode(nextMode) {
-        if (nextMode !== 'profile' && nextMode !== 'average') return;
-        if (nextMode === 'profile' && !model.profileId) return;
-        if (mode === nextMode) return;
-        mode = nextMode;
-        shared.chartMode = nextMode;
-        hoveredEpisode = null;
-        render({ animate: true });
     }
 
     function changePage(delta) {
@@ -297,45 +294,26 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         const next = Math.max(0, Math.min(latestData.layout.pageCount - 1, pageIndex + delta));
         if (next === pageIndex) return;
         pageIndex = next;
-        hoveredEpisode = null;
+        pinnedEpisode = null;
         render({ animate: true });
     }
 
     // Event bindings
-    profileBtn.addEventListener('click', () => setMode('profile'));
-    averageBtn.addEventListener('click', () => setMode('average'));
+    personSelect.addEventListener('change', () => {
+        personId = personSelect.value;
+        mode = 'profile';
+        render({ animate: true });
+    });
+    averageBtn.addEventListener('click', () => {
+        if (!personId) return;
+        mode = mode === 'average' ? 'profile' : 'average';
+        render({ animate: true });
+    });
+    editBtn.addEventListener('click', () => {
+        if (pinnedEpisode && !editBtn.hidden) model.onEditEpisode?.(pinnedEpisode);
+    });
     prevPageBtn.addEventListener('click', () => changePage(-1));
     nextPageBtn.addEventListener('click', () => changePage(1));
-
-    gridEl.addEventListener('mouseover', (event) => {
-        const cell = event.target.closest('.av-ep-cell');
-        const nextEp = cell ? Number(cell.dataset.episode) : null;
-        if (nextEp !== hoveredEpisode) {
-            hoveredEpisode = nextEp;
-            renderInspect(hoveredEpisode);
-        }
-    });
-
-    gridEl.addEventListener('mouseleave', () => {
-        if (hoveredEpisode !== null) {
-            hoveredEpisode = null;
-            renderInspect(null);
-        }
-    });
-
-    gridEl.addEventListener('focusin', (event) => {
-        const cell = event.target.closest('.av-ep-cell');
-        if (!cell) return;
-        hoveredEpisode = Number(cell.dataset.episode);
-        renderInspect(hoveredEpisode);
-    });
-
-    gridEl.addEventListener('focusout', (event) => {
-        if (!gridEl.contains(event.relatedTarget)) {
-            hoveredEpisode = null;
-            renderInspect(null);
-        }
-    });
 
     gridEl.addEventListener('keydown', (event) => {
         const cell = event.target.closest('.av-ep-cell');
@@ -362,11 +340,12 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         const ep = Number(cell.dataset.episode);
         if (!Number.isFinite(ep) || ep < 1) return;
         activeEpisode = ep;
-        hoveredEpisode = ep;
+        pinnedEpisode = ep;
         gridEl.querySelectorAll('.av-ep-cell.is-selected').forEach((node) => node.classList.remove('is-selected'));
         cell.classList.add('is-selected');
-        renderInspect(ep);
-        model.onSelectEpisode?.(ep);
+        gridEl.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        cell.setAttribute('aria-pressed', 'true');
+        renderInspect();
     });
 
     const handleResize = () => {
@@ -374,7 +353,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         const nextViewport = detectViewport(window);
         if (nextViewport !== viewport) {
             viewport = nextViewport;
-            pageIndex = pageIndexForEpisode(activeEpisode, currentAnime()?.episodes, viewport);
+            pageIndex = pageIndexForEpisode(pinnedEpisode ?? activeEpisode, currentAnime()?.episodes, viewport);
             render({ animate: false });
         } else {
             syncThumb();
@@ -393,7 +372,6 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         update(nextModel) {
             if (disposed) return;
             model = nextModel;
-            if (!model.profileId) mode = 'average';
             if (Number.isFinite(Number(nextModel.selectedEpisode)) && Number(nextModel.selectedEpisode) > 0) {
                 activeEpisode = Number(nextModel.selectedEpisode);
             }
@@ -404,6 +382,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             const ep = Number(episode);
             if (!Number.isFinite(ep) || ep < 1) return;
             activeEpisode = ep;
+            pinnedEpisode = null;
             if (followPage) {
                 const neededPage = pageIndexForEpisode(ep, currentAnime()?.episodes, viewport);
                 if (neededPage !== pageIndex) {
@@ -415,6 +394,8 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             gridEl.querySelectorAll('.av-ep-cell.is-selected').forEach((node) => node.classList.remove('is-selected'));
             const match = gridEl.querySelector(`.av-ep-cell[data-episode="${ep}"]`);
             if (match) match.classList.add('is-selected');
+            gridEl.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+            renderInspect();
         },
         destroy() {
             disposed = true;

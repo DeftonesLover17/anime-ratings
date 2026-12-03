@@ -667,6 +667,7 @@ function createWorkbench(host, initialModel, shared) {
         selectEpisode(episode, animate = true) {
             if (disposed) return;
             select(episode, animate);
+            input.focus({ preventScroll: true });
         },
         update(nextModel) {
             model = nextModel;

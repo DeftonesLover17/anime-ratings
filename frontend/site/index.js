@@ -13,10 +13,11 @@ function createSite(browser, animate) {
     const scenes = createScenes(browser, animate);
     const navigation = createNavigation(browser, scenes);
     const revealCleanups = new WeakMap();
-    const ratingState = { drafts: new Map(), selections: new Map(), animate, chartMode: '' };
+    const ratingState = { drafts: new Map(), selections: new Map(), animate };
     const textDrafts = new Map();
     let workbench;
     let episodeChart;
+    let visitProfileId;
     let conversation;
     let conversationModel;
     let selectedEpisode = 1;
@@ -145,17 +146,21 @@ function createSite(browser, animate) {
         target.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
     }
 
+    function beginEpisodeVisit(profileId) {
+        visitProfileId = profileId;
+        episodeChart?.destroy();
+        episodeChart = null;
+    }
+
     function renderEpisodeChart(host, model) {
         if (!host) return;
         const identity = model.anime.id + ':' + (model.profileId || '');
         const augmented = {
             ...model,
             selectedEpisode,
-            onSelectEpisode(episode) {
-                selectedEpisode = episode;
-                if (workbench && workbench.identity.startsWith(model.anime.id + ':')) {
-                    workbench.selectEpisode(episode, true);
-                }
+            onEditEpisode(episode) {
+                if (model.readOnly || !model.viewerId || workbench?.identity !== model.anime.id + ':' + model.viewerId) return;
+                workbench.selectEpisode(episode, true);
                 scrollToNotesSection();
             },
         };
@@ -164,7 +169,8 @@ function createSite(browser, animate) {
             return;
         }
         episodeChart?.destroy();
-        episodeChart = createEpisodeChart(host, augmented, ratingState);
+        episodeChart = createEpisodeChart(host, augmented, visitProfileId);
+        visitProfileId = undefined;
     }
 
     function renderConversation(host, model) {
@@ -207,6 +213,7 @@ function createSite(browser, animate) {
         },
         renderCredit: studios.renderCredit,
         renderWorkbench,
+        beginEpisodeVisit,
         renderEpisodeChart,
         renderConversation,
         connect(project) {
