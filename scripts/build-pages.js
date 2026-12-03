@@ -23,10 +23,10 @@ async function build() {
     const generated = await postcss([tailwind(config)]).process('@tailwind base; @tailwind components; @tailwind utilities;', { from: undefined });
     const uiBuild = esbuild.buildSync({
         entryPoints: [path.join(root, 'frontend/ui/index.js')],
-        bundle: true, write: false, metafile: true, format: 'iife', platform: 'browser', target: 'es2020', loader: { '.html': 'text' }
+        bundle: true, write: false, minify: true, metafile: true, format: 'iife', platform: 'browser', target: 'es2020', loader: { '.html': 'text' }
     });
     const syncBuild = esbuild.buildSync({
-        entryPoints: [path.join(root, 'shared/sync-state.js')], bundle: true, write: false,
+        entryPoints: [path.join(root, 'shared/sync-state.js')], bundle: true, write: false, minify: true,
         metafile: true, format: 'iife', globalName: 'AnivoidSync', platform: 'browser', target: 'es2020'
     });
     assertBrowserInputs(root, { ...uiBuild.metafile.inputs, ...syncBuild.metafile.inputs });
