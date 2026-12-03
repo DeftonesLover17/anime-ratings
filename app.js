@@ -64,11 +64,14 @@ function hasAuthSession() {
     return Boolean(window.AnivoidUI.session.username());
 }
 
+let appStateRef = null;
+
 function setAuthSession(username, token, viewerPermissions) {
     const previousUsername = window.AnivoidUI.session.username();
+
     if (previousUsername && previousUsername !== username) {
         window.AnivoidUI.session.clearCache();
-        const previousState = window.__anivoidState;
+        const previousState = typeof appStateRef !== 'undefined' ? appStateRef : window.__anivoidState;
         if (previousState) {
             previousState.syncBase = null;
             previousState.currentFriendId = null;
@@ -80,7 +83,7 @@ function setAuthSession(username, token, viewerPermissions) {
     if (viewerPermissions !== undefined) window.AnivoidUI.session.acceptViewerPermissions(username, viewerPermissions);
     window.AnivoidUI.access.refresh();
     if (username) localStorage.setItem('anivoid_logged_in_username', username);
-    const activeState = window.__anivoidState;
+    const activeState = typeof appStateRef !== 'undefined' ? appStateRef : window.__anivoidState;
     if (activeState) {
         if (username) activeState.loggedInUser = username;
         if (token) activeState.authToken = token;
@@ -97,7 +100,7 @@ function clearAuthSession() {
     localStorage.removeItem('anivoid_logged_in_username');
     applyUserThemeColor('#ff7957');
     localStorage.removeItem(AUTH_TOKEN_KEY);
-    const activeState = window.__anivoidState;
+    const activeState = typeof appStateRef !== 'undefined' ? appStateRef : window.__anivoidState;
     if (activeState) {
         activeState.loggedInUser = null;
         activeState.authToken = '';
@@ -313,7 +316,7 @@ function rememberSyncBase(serverState) {
     if (!username) return null;
     const snapshot = AnivoidSync.clientSnapshot(serverState, username);
     localStorage.setItem('anivoid_sync_base:' + normalizeProfileId(username), JSON.stringify(snapshot));
-    if (window.__anivoidState) window.__anivoidState.syncBase = snapshot;
+    if (appStateRef) appStateRef.syncBase = snapshot;
     return snapshot;
 }
 
@@ -1619,7 +1622,7 @@ const {
     getStudioDescription, STUDIO_LOGOS, normalizeStudioLookupKey,
     sanitizeStudioLogoUrl, findLogoInMap, STUDIO_BRAND_COLORS
 } = window.AnivoidUI.studioPresentation;
-window.__anivoidState = state;
+appStateRef = state;
 const projectUI = window.AnivoidUI?.site.connect({
     state,
     statuses: STATUS_MAP,
