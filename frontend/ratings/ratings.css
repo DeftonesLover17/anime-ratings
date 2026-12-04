@@ -482,10 +482,10 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
     font-weight: 500;
 }
 
-/* Friend Ratings Editorial Summary inside Workbench */
+/* Avaliações dos amigos no Workbench */
 .av-wb-friends {
-    margin-top: 16px;
-    padding-top: 18px;
+    margin-top: 22px;
+    padding-top: 22px;
     border-top: 1px solid var(--av-line);
 }
 
@@ -498,46 +498,59 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 10px;
-    font-size: 10px;
+    margin-bottom: 14px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--av-muted);
+    color: color-mix(in srgb, var(--av-ink) 72%, transparent);
 }
 
 .av-wb-friends-badge {
     font-variant-numeric: tabular-nums;
-    padding: 3px 8px;
+    padding: 4px 11px;
     border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--av-line) 85%, transparent);
-    background: color-mix(in srgb, var(--av-surface) 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--av-ink) 18%, transparent);
+    background: color-mix(in srgb, var(--av-surface) 78%, transparent);
     color: var(--av-ink);
-    font-size: 9.5px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
 }
 
 .av-wb-friends-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
 }
 
 .av-wb-friend-row {
+    position: relative;
     display: grid;
-    grid-template-columns: 26px minmax(0, 1fr) auto;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 11px;
+    gap: 16px;
     width: 100%;
-    min-height: 44px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    border: 1px solid color-mix(in srgb, var(--av-line) 72%, transparent);
-    background: color-mix(in srgb, var(--av-surface) 52%, transparent);
+    min-height: 70px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--av-ink) 14%, transparent);
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--av-surface) 84%, transparent) 0%,
+        color-mix(in srgb, var(--av-surface) 52%, transparent) 100%
+    );
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 6%, transparent);
     color: var(--av-ink);
     text-align: left;
-    font-size: 12px;
-    line-height: 1.4;
-    transition: border-color 0.2s var(--av-ease), background-color 0.2s var(--av-ease), transform 0.2s var(--av-ease);
+    transition:
+        border-color 0.22s var(--av-ease),
+        background-color 0.22s var(--av-ease),
+        transform 0.22s var(--av-ease),
+        box-shadow 0.22s var(--av-ease);
+}
+
+.av-wb-friend-row.is-rated {
+    border-color: color-mix(in srgb, var(--friend-score-color, var(--av-line)) 26%, color-mix(in srgb, var(--av-ink) 12%, transparent));
 }
 
 .av-wb-friend-row.is-interactive {
@@ -546,20 +559,31 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
 
 .av-wb-friend-row.is-interactive:hover,
 .av-wb-friend-row.is-interactive:focus-visible {
-    border-color: color-mix(in srgb, var(--av-accent) 45%, var(--av-line));
-    background: color-mix(in srgb, var(--av-surface) 88%, transparent);
+    border-color: color-mix(in srgb, var(--friend-score-color, var(--av-accent)) 52%, transparent);
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--av-surface) 96%, transparent) 0%,
+        color-mix(in srgb, var(--av-surface) 72%, transparent) 100%
+    );
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent),
+        0 10px 26px rgba(0, 0, 0, 0.24);
     outline: none;
 }
 
 .av-wb-friend-avatar {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     overflow: hidden;
-    background: color-mix(in srgb, var(--av-ink) 8%, transparent);
-    font-size: 12px;
+    background: color-mix(in srgb, var(--av-ink) 10%, transparent);
+    box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--friend-accent, var(--av-ink)) 62%, transparent),
+        0 6px 16px rgba(0, 0, 0, 0.28);
+    font-size: 18px;
     flex-shrink: 0;
 }
 
@@ -571,36 +595,136 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
 }
 
 .av-wb-friend-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
     min-width: 0;
-    color: var(--av-ink);
     overflow-wrap: anywhere;
 }
 
-.av-wb-friend-copy strong {
-    font-weight: 600;
+.av-wb-friend-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
 }
 
+.av-wb-friend-name {
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--av-ink);
+}
+
+.av-wb-friend-jump {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--av-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.18s var(--av-ease), transform 0.18s var(--av-ease);
+}
+
+.av-wb-friend-row.is-interactive:hover .av-wb-friend-jump,
+.av-wb-friend-row.is-interactive:focus-visible .av-wb-friend-jump {
+    opacity: 0.9;
+    transform: translateX(0);
+}
+
+.av-wb-friend-sub {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--av-ink) 66%, transparent);
+}
+
+.av-wb-friend-sub.is-muted,
 .av-wb-friends-muted,
 .av-wb-friends-empty {
     color: var(--av-muted);
-    font-size: 11.5px;
 }
 
 .av-wb-friends-empty {
     margin: 4px 0 0;
+    font-size: 12.5px;
     line-height: 1.5;
 }
 
 .av-wb-friend-score {
-    font-family: var(--av-display);
-    font-size: 17px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    min-width: 78px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--friend-score-color, var(--av-line)) 38%, transparent);
+    background: color-mix(in srgb, var(--friend-score-color, var(--av-surface)) 12%, transparent);
+    color: var(--friend-score-color, var(--av-ink));
     white-space: nowrap;
 }
 
+.av-wb-friend-row.is-perfect .av-wb-friend-score {
+    box-shadow: 0 0 22px color-mix(in srgb, var(--score-perfect, #f4cf6a) 22%, transparent);
+}
+
+.av-wb-friend-num {
+    font-family: var(--av-display);
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+}
+
+.av-wb-friend-scale {
+    margin-left: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.78;
+}
+
 .av-wb-friend-score.is-empty {
+    min-width: 48px;
+    padding: 6px 10px;
+    border-color: color-mix(in srgb, var(--av-line) 75%, transparent);
+    background: transparent;
     color: var(--av-muted);
-    font-size: 14px;
+}
+
+.av-wb-friend-score.is-empty .av-wb-friend-num {
+    font-size: 17px;
+}
+
+@media (max-width: 640px) {
+    .av-wb-friend-row {
+        grid-template-columns: 38px minmax(0, 1fr) auto;
+        gap: 12px;
+        min-height: 62px;
+        padding: 12px 14px;
+    }
+
+    .av-wb-friend-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+
+    .av-wb-friend-name {
+        font-size: 14.5px;
+    }
+
+    .av-wb-friend-jump {
+        display: none;
+    }
+
+    .av-wb-friend-score {
+        min-width: 68px;
+        padding: 7px 11px;
+    }
+
+    .av-wb-friend-num {
+        font-size: 21px;
+    }
 }

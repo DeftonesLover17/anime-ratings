@@ -184,7 +184,7 @@ function createWorkbench(host, initialModel, shared) {
 
     function friendAvatarHtml(avatar, name) {
         if (avatar && (avatar.startsWith('data:') || avatar.startsWith('http'))) {
-            return `<img src="${e(avatar)}" width="24" height="24" alt="">`;
+            return `<img src="${e(avatar)}" width="44" height="44" alt="">`;
         }
         return `<span aria-hidden="true">${e(avatar || (name || '?').slice(0, 1).toUpperCase())}</span>`;
     }
@@ -204,23 +204,32 @@ function createWorkbench(host, initialModel, shared) {
         const rows = items.map((item) => {
             const hasScore = typeof item.score === 'number';
             const perfect = hasScore && Math.round(item.score * 10) === 100;
-            const copy = hasScore
-                ? `<strong style="color:${e(item.color || 'var(--av-ink)')}">${e(item.name)}</strong> avaliou ${e(noun)} com`
+            const scoreTone = hasScore
+                ? (perfect ? 'var(--score-perfect, #f4cf6a)' : scoreColor(item.score).text)
+                : 'var(--av-muted)';
+            const subCopy = hasScore
+                ? `avaliou ${e(noun)} com`
                 : item.watched
-                  ? `<strong style="color:${e(item.color || 'var(--av-ink)')}">${e(item.name)}</strong> marcou como assistido · <span class="av-wb-friends-muted">sem nota</span>`
-                  : `<strong style="color:${e(item.color || 'var(--av-ink)')}">${e(item.name)}</strong> <span class="av-wb-friends-muted">ainda não avaliou</span>`;
-            const scoreStyle = hasScore
-                ? `color:${perfect ? 'var(--score-perfect, #f4cf6a)' : scoreColor(item.score).text}`
+                  ? 'marcou como assistido · sem nota'
+                  : 'ainda não avaliou';
+            const jumpBadge = interactive
+                ? '<span class="av-wb-friend-jump" aria-hidden="true">Ver faixa ↗</span>'
                 : '';
-            const scoreText = hasScore ? `${formatScore(item.score)}${perfect ? ' ✦' : ''}` : '—';
+            const scoreInner = hasScore
+                ? `<span class="av-wb-friend-num">${formatScore(item.score)}</span><span class="av-wb-friend-scale">${perfect ? '✦' : '/10'}</span>`
+                : '<span class="av-wb-friend-num">—</span>';
             const tag = interactive ? 'button' : 'div';
             const attrs = interactive
                 ? `type="button" data-focus-friend="${e(item.id)}" title="Ver todas as notas de ${e(item.name)} na faixa de episódios"`
                 : '';
-            return `<${tag} class="av-wb-friend-row${hasScore ? ' is-rated' : ''}${interactive ? ' is-interactive' : ''}" ${attrs}>
+            const rowStyle = `--friend-accent:${e(item.color || 'var(--av-accent)')};--friend-score-color:${scoreTone}`;
+            return `<${tag} class="av-wb-friend-row${hasScore ? ' is-rated' : ''}${perfect ? ' is-perfect' : ''}${interactive ? ' is-interactive' : ''}" style="${rowStyle}" ${attrs}>
                 <span class="av-wb-friend-avatar">${friendAvatarHtml(item.avatar, item.name)}</span>
-                <span class="av-wb-friend-copy">${copy}</span>
-                <span class="av-wb-friend-score${hasScore ? '' : ' is-empty'}" style="${scoreStyle}">${scoreText}</span>
+                <span class="av-wb-friend-copy">
+                    <span class="av-wb-friend-top"><strong class="av-wb-friend-name">${e(item.name)}</strong>${jumpBadge}</span>
+                    <span class="av-wb-friend-sub${hasScore ? '' : ' is-muted'}">${subCopy}</span>
+                </span>
+                <span class="av-wb-friend-score${hasScore ? '' : ' is-empty'}">${scoreInner}</span>
             </${tag}>`;
         }).join('');
         container.innerHTML = `<div class="av-wb-friends-head"><span>${e(heading)}</span><span class="av-wb-friends-badge">${e(badge)}</span></div><div class="av-wb-friends-list">${rows}</div>`;
