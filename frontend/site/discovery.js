@@ -122,6 +122,50 @@ function renderFeatured(container, model, actions) {
     container.replaceChildren(root);
 }
 
+function watcherAvatarHtml(avatar, name) {
+    if (avatar && (avatar.startsWith('data:') || avatar.startsWith('http'))) {
+        return `<img src="${e(avatar)}" width="20" height="20" loading="lazy" alt="">`;
+    }
+    return `<span aria-hidden="true">${e(avatar || (name || '?').slice(0, 1).toUpperCase())}</span>`;
+}
+
+function watchersMarkup(watchers) {
+    if (!Array.isArray(watchers) || watchers.length === 0) return '';
+    const stack = watchers.slice(0, 3).map((w) =>
+        `<span class="av-watcher-avatar" style="--watcher-accent:${e(w.color || 'var(--av-accent)')}">${watcherAvatarHtml(w.avatar, w.name)}</span>`,
+    ).join('');
+    const first = watchers[0];
+    const summary = watchers.length === 1
+        ? `<strong>${e(first.name)}</strong> assistiu`
+        : watchers.length === 2
+          ? `<strong>${e(first.name)}</strong> e <strong>${e(watchers[1].name)}</strong>`
+          : `<strong>${e(first.name)}</strong> e mais ${watchers.length - 1}`;
+    const hasPopover = watchers.length > 1;
+    const rows = hasPopover
+        ? watchers.map((w) => {
+            const hasScore = typeof w.score === 'number';
+            const perfect = hasScore && Math.round(w.score * 10) === 100;
+            const scoreStr = hasScore ? `${w.score.toFixed(1).replace('.', ',')}${perfect ? ' ✦' : ''}` : '—';
+            const progressStr = w.totalEpisodes > 1 && w.episodesWatched > 0
+                ? `${w.statusLabel} · ${w.episodesWatched}/${w.totalEpisodes} eps`
+                : w.statusLabel;
+            return `<div class="av-watcher-pop-row">
+                <span class="av-watcher-pop-avatar" style="--watcher-accent:${e(w.color || 'var(--av-accent)')}">${watcherAvatarHtml(w.avatar, w.name)}</span>
+                <div class="av-watcher-pop-info">
+                    <span class="av-watcher-pop-name">${e(w.name)}${w.isOwn ? ' <small>(Você)</small>' : ''}</span>
+                    <span class="av-watcher-pop-meta">${e(progressStr)}</span>
+                </div>
+                <span class="av-watcher-pop-score${perfect ? ' is-perfect' : hasScore ? '' : ' is-empty'}">${scoreStr}</span>
+            </div>`;
+        }).join('')
+        : '';
+    return `<div class="av-card-watchers${hasPopover ? ' has-popover' : ''}"${hasPopover ? ' tabindex="0"' : ''}>
+        <div class="av-watcher-stack" aria-hidden="true">${stack}</div>
+        <span class="av-watcher-summary">${summary}</span>
+        ${hasPopover ? `<span class="av-watcher-more" aria-hidden="true">+${watchers.length - 1}</span><div class="av-watchers-popover" role="tooltip"><div class="av-watchers-pop-head"><span>Quem assistiu</span><span>${watchers.length}</span></div><div class="av-watchers-pop-list">${rows}</div></div>` : ''}
+    </div>`;
+}
+
 function createCatalogCard(model, actions, index) {
     const { anime, rating, groupScore, statusLabel } = model;
     const statusKey = resolveStatusKind(model.statusKey || rating?.status, statusLabel);
@@ -145,7 +189,7 @@ function createCatalogCard(model, actions, index) {
                 <span class="av-card-score-label">${e(model.ratingLabel || 'Sua nota')}</span>
                 <span class="av-card-score-value">${scoreMarkup(rating?.overall)}</span>
             </div>`}
-        </div>${model.ownRating ? ratingComparisonMarkup(model.ownRating, rating, model.friendName) : ''}
+        </div>${model.ownRating ? ratingComparisonMarkup(model.ownRating, rating, model.friendName) : ''}${watchersMarkup(model.watchers)}
     </article>`);
     bindLogoPreload(root, anime, typeof index === 'number' && index < 24);
     root.querySelectorAll('a').forEach((link) =>
