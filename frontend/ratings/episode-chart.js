@@ -55,8 +55,11 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                     <span class="av-ep-page-label" data-ep-page-label></span>
                     <button type="button" class="av-ep-page-btn" data-ep-page="1" aria-label="Próximo bloco de episódios">${arrow('right')}</button>
                 </div>
-                <button type="button" class="av-ep-friends-hint" data-ep-hint>Clique em <strong>Sua nota</strong> para ver também as notas dos amigos em cada episódio <span class="av-ep-hint-arrow" aria-hidden="true">→</span></button>
                 <div class="av-ep-toggle-wrap" data-ep-toggle-wrap>
+                    <div class="av-ep-friends-hint" data-ep-hint role="note">
+                        <button type="button" class="av-ep-hint-trigger" data-ep-hint-trigger>Clique em <strong>Sua nota</strong> para ver também as notas dos amigos por episódio</button>
+                        <button type="button" class="av-ep-hint-close" data-ep-hint-close aria-label="Fechar dica">×</button>
+                    </div>
                     <div class="av-ep-toggle" role="tablist" aria-label="Origem das notas por episódio" data-ep-toggle>
                         <span class="av-ep-toggle-thumb" aria-hidden="true" data-ep-thumb></span>
                         <button type="button" class="av-ep-toggle-btn" role="tab" data-ep-mode="profile" aria-selected="false"></button>
@@ -77,6 +80,8 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     const nextPageBtn = root.querySelector('[data-ep-page="1"]');
     const toggleWrapEl = root.querySelector('[data-ep-toggle-wrap]');
     const hintEl = root.querySelector('[data-ep-hint]');
+    const hintTriggerEl = root.querySelector('[data-ep-hint-trigger]');
+    const hintCloseEl = root.querySelector('[data-ep-hint-close]');
     const toggleEl = root.querySelector('[data-ep-toggle]');
     const thumbEl = root.querySelector('[data-ep-thumb]');
     const profileBtn = root.querySelector('[data-ep-mode="profile"]');
@@ -143,6 +148,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             profileBtn.removeAttribute('aria-expanded');
         }
         if (drawerOpen) renderDrawer();
+        syncHintVisibility?.();
     }
 
     function renderDrawer() {
@@ -446,18 +452,36 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         selectReviewer(option.dataset.reviewerId, true);
     });
 
+    const HINT_STORAGE_KEY = 'anivoid:ep-friends-hint-dismissed';
+    let hintDismissed = false;
+    try {
+        hintDismissed = window.localStorage?.getItem(HINT_STORAGE_KEY) === '1';
+    } catch (_) {}
+    const syncHintVisibility = () => {
+        if (!hintEl) return;
+        hintEl.hidden = hintDismissed || drawerOpen;
+    };
     const handleDocClick = (event) => {
-        if (drawerOpen && !toggleWrapEl.contains(event.target) && !hintEl?.contains(event.target)) {
+        if (drawerOpen && !toggleWrapEl.contains(event.target)) {
             setDrawerOpen(false);
         }
     };
-    hintEl?.addEventListener('click', () => {
+    hintTriggerEl?.addEventListener('click', () => {
         if (!drawerOpen && getReviewers().length > 0) {
             setDrawerOpen(true);
         } else {
             setMode('profile');
         }
     });
+    hintCloseEl?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        hintDismissed = true;
+        try {
+            window.localStorage?.setItem(HINT_STORAGE_KEY, '1');
+        } catch (_) {}
+        syncHintVisibility();
+    });
+    syncHintVisibility();
     const handleDocKeydown = (event) => {
         if (drawerOpen && event.key === 'Escape') {
             event.preventDefault();
