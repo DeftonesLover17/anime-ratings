@@ -2496,7 +2496,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     color: var(--av-ink) !important;
 }
 
-.av-button-outline:hover {
+.av-button-outline:not(:disabled):hover {
     transform: translateY(-2px);
     border-color: rgba(255, 255, 255, 0.35);
     background: var(--av-surface-hover, rgba(255, 255, 255, 0.09)) !important;
@@ -2504,14 +2504,74 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
-.av-button-outline:hover svg,
-.av-button-outline:hover iconify-icon {
+.av-button-outline:not(:disabled):hover svg,
+.av-button-outline:not(:disabled):hover iconify-icon {
     transform: scale(1.15);
     color: #ffffff !important;
 }
 
-.av-button-outline:hover span {
+.av-button-outline:not(:disabled):hover span {
     color: #ffffff !important;
+}
+
+.av-button-accent {
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--av-accent, #ff7957) 84%, #ffffff 16%) 0%,
+        color-mix(in srgb, var(--av-accent, #ff7957) 92%, #000000 8%) 100%
+    );
+    color: #ffffff !important;
+    border: 1px solid color-mix(in srgb, var(--av-accent, #ff7957) 58%, #ffffff 42%);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    box-shadow:
+        0 6px 20px -4px color-mix(in srgb, var(--av-accent, #ff7957) 52%, transparent),
+        0 2px 8px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.av-button-accent svg,
+.av-button-accent iconify-icon {
+    color: #ffffff !important;
+    stroke: currentColor;
+}
+
+.av-button-accent:not(:disabled):hover {
+    transform: translateY(-2px);
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--av-accent, #ff7957) 72%, #ffffff 28%) 0%,
+        var(--av-accent, #ff7957) 100%
+    ) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.58);
+    box-shadow:
+        0 12px 28px -4px color-mix(in srgb, var(--av-accent, #ff7957) 68%, transparent),
+        0 4px 12px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.av-button-accent:not(:disabled):hover::after {
+    left: 160%;
+}
+
+.av-button-accent:not(:disabled):hover svg,
+.av-button-accent:not(:disabled):hover iconify-icon {
+    transform: translate(2px, -2px);
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+.av-button-accent:not(:disabled):hover span {
+    color: #ffffff !important;
+}
+
+.av-button-accent:disabled {
+    opacity: 0.62;
+    filter: saturate(0.8);
+    cursor: not-allowed;
+    box-shadow:
+        0 3px 12px -4px color-mix(in srgb, var(--av-accent, #ff7957) 30%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .av-button:active {
