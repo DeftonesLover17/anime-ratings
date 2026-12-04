@@ -1,8 +1,8 @@
 const STORAGE_KEY = 'anivoid:snow-paused';
 
 function createSnowSprites(isLight) {
-    const rgb = isLight ? '120, 148, 175' : '240, 247, 255';
-    const sizes = [6, 10, 18];
+    const rgb = isLight ? '105, 136, 168' : '245, 250, 255';
+    const sizes = [8, 14, 24];
     return sizes.map((size, idx) => {
         const canvas = document.createElement('canvas');
         canvas.width = size;
@@ -12,16 +12,18 @@ function createSnowSprites(isLight) {
         const half = size / 2;
         const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
         if (idx === 0) {
-            grad.addColorStop(0, `rgba(${rgb}, 0.98)`);
-            grad.addColorStop(0.45, `rgba(${rgb}, 0.65)`);
+            grad.addColorStop(0, `rgba(${rgb}, 1)`);
+            grad.addColorStop(0.55, `rgba(${rgb}, 0.85)`);
             grad.addColorStop(1, `rgba(${rgb}, 0)`);
         } else if (idx === 1) {
-            grad.addColorStop(0, `rgba(${rgb}, 0.88)`);
-            grad.addColorStop(0.35, `rgba(${rgb}, 0.45)`);
+            grad.addColorStop(0, `rgba(${rgb}, 1)`);
+            grad.addColorStop(0.45, `rgba(${rgb}, 0.78)`);
+            grad.addColorStop(0.75, `rgba(${rgb}, 0.28)`);
             grad.addColorStop(1, `rgba(${rgb}, 0)`);
         } else {
-            grad.addColorStop(0, `rgba(${rgb}, 0.55)`);
-            grad.addColorStop(0.4, `rgba(${rgb}, 0.22)`);
+            grad.addColorStop(0, `rgba(${rgb}, 0.82)`);
+            grad.addColorStop(0.38, `rgba(${rgb}, 0.42)`);
+            grad.addColorStop(0.72, `rgba(${rgb}, 0.14)`);
             grad.addColorStop(1, `rgba(${rgb}, 0)`);
         }
         ctx.fillStyle = grad;
@@ -70,12 +72,15 @@ function createSnow(browser) {
     let elapsed = 0;
     let gustFactor = 0;
     let scrollWind = 0;
+    let pendingScrollDelta = 0;
     let lastScrollY = browser.scrollY || doc.documentElement?.scrollTop || 0;
     let resizeTimer = 0;
 
     // Ponteiro (mouse no desktop / pulso leve de toque no mobile)
     let pointerX = -9999;
     let pointerY = -9999;
+    let pointerVx = 0;
+    let pointerVy = 0;
     let pointerActive = false;
     let touchPulse = 0;
 
@@ -83,7 +88,7 @@ function createSnow(browser) {
     let sprites = createSnowSprites(currentLight);
 
     // Pool pré-alocado para evitar alocação por frame (Zero-GC)
-    const MAX_FLAKES = 88;
+    const MAX_FLAKES = 112;
     const fx = new Float32Array(MAX_FLAKES);
     const fy = new Float32Array(MAX_FLAKES);
     const fBaseVx = new Float32Array(MAX_FLAKES);
@@ -100,39 +105,39 @@ function createSnow(browser) {
     function resetFlake(i, randomY) {
         const roll = Math.random();
         let layer = 0;
-        if (roll > 0.86) layer = 2; // bokeh primeiro plano (raro e sutil)
-        else if (roll > 0.45) layer = 1; // camada média
+        if (roll > 0.84) layer = 2; // bokeh primeiro plano
+        else if (roll > 0.42) layer = 1; // camada média
         fLayer[i] = layer;
 
         // No mobile, concentra ligeiramente mais nas laterais para preservar leitura central
-        if (isMobile && Math.random() < 0.35) {
-            fx[i] = Math.random() < 0.5 ? Math.random() * width * 0.24 : width * (0.76 + Math.random() * 0.24);
+        if (isMobile && Math.random() < 0.32) {
+            fx[i] = Math.random() < 0.5 ? Math.random() * width * 0.25 : width * (0.75 + Math.random() * 0.25);
         } else {
             fx[i] = Math.random() * width;
         }
-        fy[i] = randomY ? Math.random() * height : -12 - Math.random() * (height * 0.12);
+        fy[i] = randomY ? Math.random() * height : -14 - Math.random() * (height * 0.14);
 
         if (layer === 0) {
-            fVy[i] = 13 + Math.random() * 10;
-            fRadius[i] = 2.4 + Math.random() * 1.4;
-            fAlpha[i] = 0.22 + Math.random() * 0.26;
-            fAmp[i] = 4 + Math.random() * 6;
-            fFreq[i] = 0.32 + Math.random() * 0.3;
+            fVy[i] = 15 + Math.random() * 11;
+            fRadius[i] = 2.8 + Math.random() * 1.6;
+            fAlpha[i] = 0.36 + Math.random() * 0.28;
+            fAmp[i] = 5 + Math.random() * 6;
+            fFreq[i] = 0.34 + Math.random() * 0.3;
         } else if (layer === 1) {
-            fVy[i] = 21 + Math.random() * 12;
-            fRadius[i] = 3.8 + Math.random() * 1.8;
-            fAlpha[i] = 0.42 + Math.random() * 0.34;
-            fAmp[i] = 7 + Math.random() * 8;
-            fFreq[i] = 0.42 + Math.random() * 0.36;
+            fVy[i] = 23 + Math.random() * 13;
+            fRadius[i] = 4.6 + Math.random() * 2.1;
+            fAlpha[i] = 0.58 + Math.random() * 0.3;
+            fAmp[i] = 8 + Math.random() * 9;
+            fFreq[i] = 0.44 + Math.random() * 0.36;
         } else {
-            fVy[i] = 28 + Math.random() * 12;
-            fRadius[i] = isMobile ? 6 + Math.random() * 2.5 : 8.5 + Math.random() * 3.5;
-            fAlpha[i] = isMobile ? 0.14 + Math.random() * 0.1 : 0.22 + Math.random() * 0.16;
-            fAmp[i] = 10 + Math.random() * 10;
-            fFreq[i] = 0.28 + Math.random() * 0.25;
+            fVy[i] = 30 + Math.random() * 12;
+            fRadius[i] = isMobile ? 7.5 + Math.random() * 3 : 10 + Math.random() * 4.5;
+            fAlpha[i] = isMobile ? 0.24 + Math.random() * 0.14 : 0.34 + Math.random() * 0.2;
+            fAmp[i] = 11 + Math.random() * 10;
+            fFreq[i] = 0.3 + Math.random() * 0.25;
         }
 
-        fBaseVx[i] = -2 + Math.random() * 4;
+        fBaseVx[i] = -2.5 + Math.random() * 5;
         fPhase[i] = Math.random() * Math.PI * 2;
         fPushX[i] = 0;
         fPushY[i] = 0;
@@ -147,7 +152,7 @@ function createSnow(browser) {
         height = Math.max(320, Math.round(vh));
         dpr = Math.min(browser.devicePixelRatio || 1, 1.5);
         isMobile = width < 768;
-        const targetCount = isMobile ? 34 : Math.min(MAX_FLAKES, Math.max(54, Math.round((width * height) / 17500)));
+        const targetCount = isMobile ? 44 : Math.min(MAX_FLAKES, Math.max(72, Math.round((width * height) / 13500)));
 
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
@@ -203,29 +208,37 @@ function createSnow(browser) {
         lastTs = ts;
         elapsed += dt;
 
-        if (gustFactor > 0.005) gustFactor *= Math.pow(0.06, dt);
+        if (gustFactor > 0.005) gustFactor *= Math.pow(0.035, dt);
         else gustFactor = 0;
 
-        if (Math.abs(scrollWind) > 0.05) scrollWind *= Math.pow(0.04, dt);
+        if (Math.abs(scrollWind) > 0.05) scrollWind *= Math.pow(0.05, dt);
         else scrollWind = 0;
 
-        if (touchPulse > 0.01) touchPulse *= Math.pow(0.015, dt);
+        if (touchPulse > 0.01) touchPulse *= Math.pow(0.02, dt);
         else touchPulse = 0;
+
+        pointerVx *= 0.85;
+        pointerVy *= 0.85;
+
+        const scrollShift = pendingScrollDelta;
+        pendingScrollDelta = 0;
 
         ctx.clearRect(0, 0, width, height);
 
-        const radiusSq = 108 * 108;
+        const interactRadius = 145;
+        const radiusSq = interactRadius * interactRadius;
         const hasForce = pointerActive || touchPulse > 0.02;
         const forceStrength = pointerActive ? 1 : touchPulse;
 
         for (let i = 0; i < count; i++) {
             const layer = fLayer[i];
-            const depthMult = layer === 0 ? 0.55 : layer === 1 ? 1 : 1.45;
-            const sway = Math.sin(elapsed * fFreq[i] + fPhase[i]) * fAmp[i] * 0.38;
+            const depthMult = layer === 0 ? 0.5 : layer === 1 ? 1 : 1.55;
+            const parallaxFactor = layer === 0 ? 0.12 : layer === 1 ? 0.28 : 0.56;
+            const sway = Math.sin(elapsed * fFreq[i] + fPhase[i]) * fAmp[i] * 0.42;
 
-            // Queda leve e natural + leve resposta à rajada de entrada e ao scroll
-            const vy = fVy[i] * (1 + gustFactor * 1.45) - scrollWind * depthMult * 0.28;
-            const vx = fBaseVx[i] + sway + gustFactor * 26 * depthMult;
+            // Queda leve e natural + rajada de entrada + vento residual do scroll
+            const vy = fVy[i] * (1 + gustFactor * 1.9) - scrollWind * depthMult * 0.22;
+            const vx = fBaseVx[i] + sway + gustFactor * 42 * depthMult + scrollWind * 0.08 * depthMult;
 
             if (hasForce) {
                 const dx = fx[i] - pointerX;
@@ -233,25 +246,27 @@ function createSnow(browser) {
                 const d2 = dx * dx + dy * dy;
                 if (d2 > 1 && d2 < radiusSq) {
                     const dist = Math.sqrt(d2);
-                    const push = (1 - dist / 108) * 18 * forceStrength * dt;
-                    fPushX[i] += (dx / dist) * push;
-                    fPushY[i] += (dy / dist) * push;
+                    const falloff = 1 - dist / interactRadius;
+                    const push = falloff * 78 * forceStrength * dt;
+                    // Desvio radial + leve corrente de arrasto tangencial do ponteiro
+                    fPushX[i] += (dx / dist) * push + pointerVx * falloff * 0.06;
+                    fPushY[i] += (dy / dist) * push + pointerVy * falloff * 0.06;
                 }
             }
 
-            fPushX[i] *= 0.92;
-            fPushY[i] *= 0.92;
+            fPushX[i] *= 0.91;
+            fPushY[i] *= 0.91;
 
             fx[i] += (vx + fPushX[i]) * dt;
-            fy[i] += (vy + fPushY[i]) * dt;
+            fy[i] += (vy + fPushY[i]) * dt - scrollShift * parallaxFactor;
 
-            if (fx[i] < -16) fx[i] = width + 14;
-            else if (fx[i] > width + 16) fx[i] = -14;
+            if (fx[i] < -20) fx[i] = width + 18;
+            else if (fx[i] > width + 20) fx[i] = -18;
 
-            if (fy[i] > height + 18) {
+            if (fy[i] > height + 22) {
                 resetFlake(i, false);
-            } else if (fy[i] < -28 && scrollWind > 4) {
-                fy[i] = height + 10;
+            } else if (fy[i] < -32 && (scrollShift < -1 || scrollWind > 4)) {
+                fy[i] = height + 12;
             }
 
             // Fade suave na entrada pelo topo e saída na base
@@ -260,7 +275,7 @@ function createSnow(browser) {
             else if (fy[i] > height - 48) edgeAlpha = Math.max(0, (height + 12 - fy[i]) / 60);
 
             const twinkle = 0.88 + 0.12 * Math.sin(elapsed * 1.1 + fPhase[i] * 2);
-            const alpha = fAlpha[i] * edgeAlpha * twinkle * (currentLight ? 0.72 : 1);
+            const alpha = Math.min(1, fAlpha[i] * edgeAlpha * twinkle * (currentLight ? 0.78 : 1));
             if (alpha <= 0.01) continue;
 
             const r = fRadius[i];
@@ -276,13 +291,18 @@ function createSnow(browser) {
         const y = browser.scrollY || doc.documentElement?.scrollTop || 0;
         const delta = y - lastScrollY;
         lastScrollY = y;
-        if (Math.abs(delta) > 0.5) {
-            scrollWind = Math.max(-90, Math.min(90, scrollWind + delta * 0.45));
+        if (Math.abs(delta) > 0.25) {
+            pendingScrollDelta = Math.max(-120, Math.min(120, pendingScrollDelta + delta));
+            scrollWind = Math.max(-110, Math.min(110, scrollWind + delta * 0.6));
         }
     }
 
     function onPointerMove(ev) {
         if (ev.pointerType !== 'mouse') return;
+        if (pointerActive) {
+            pointerVx = Math.max(-60, Math.min(60, ev.clientX - pointerX));
+            pointerVy = Math.max(-60, Math.min(60, ev.clientY - pointerY));
+        }
         pointerX = ev.clientX;
         pointerY = ev.clientY;
         pointerActive = true;
@@ -296,7 +316,7 @@ function createSnow(browser) {
         if (ev.pointerType === 'mouse') return;
         pointerX = ev.clientX;
         pointerY = ev.clientY;
-        touchPulse = 1.4;
+        touchPulse = 2.4;
     }
 
     function onResize() {

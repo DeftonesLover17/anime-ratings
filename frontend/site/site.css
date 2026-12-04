@@ -2785,20 +2785,35 @@ html[data-season="christmas"] body.av-app::before {
     top: 0;
     left: 0;
     right: 0;
-    height: 220px;
+    height: 300px;
     pointer-events: none;
     z-index: 1;
     background:
-        radial-gradient(65% 100% at 20% 0%, rgba(217, 72, 72, 0.09) 0%, transparent 72%),
-        radial-gradient(65% 100% at 82% 0%, rgba(230, 195, 106, 0.08) 0%, transparent 72%),
-        linear-gradient(180deg, rgba(220, 238, 255, 0.055) 0%, transparent 100%);
+        radial-gradient(58% 100% at 16% 0%, rgba(217, 72, 72, 0.14) 0%, transparent 72%),
+        radial-gradient(55% 100% at 50% 0%, rgba(168, 214, 255, 0.09) 0%, transparent 68%),
+        radial-gradient(58% 100% at 86% 0%, rgba(230, 195, 106, 0.12) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(220, 238, 255, 0.08) 0%, transparent 100%);
 }
 
 html[data-season="christmas"][data-color-scheme="light"] body.av-app::before {
     background:
-        radial-gradient(65% 100% at 20% 0%, rgba(184, 50, 50, 0.06) 0%, transparent 72%),
-        radial-gradient(65% 100% at 82% 0%, rgba(184, 138, 36, 0.06) 0%, transparent 72%),
-        linear-gradient(180deg, rgba(160, 190, 215, 0.12) 0%, transparent 100%);
+        radial-gradient(58% 100% at 16% 0%, rgba(184, 50, 50, 0.08) 0%, transparent 72%),
+        radial-gradient(55% 100% at 50% 0%, rgba(110, 165, 215, 0.1) 0%, transparent 68%),
+        radial-gradient(58% 100% at 86% 0%, rgba(184, 138, 36, 0.08) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(160, 190, 215, 0.14) 0%, transparent 100%);
+}
+
+/* Geada no vidro: micro-brilho frio cristalino na borda superior das superfícies */
+html[data-season="christmas"] :is(.av-card, .av-wb, .av-wb-friend-row, .av-studio-card, #av-episode-chart, .av-ep-friends-drawer, .av-activity-card) {
+    border-top-color: color-mix(in srgb, rgba(214, 236, 255, 0.42) 55%, var(--av-line));
+    box-shadow:
+        inset 0 1px 0 rgba(232, 246, 255, 0.16),
+        inset 0 12px 24px -16px rgba(190, 228, 255, 0.12);
+}
+
+html[data-season="christmas"] #main-nav {
+    border-bottom-color: rgba(214, 236, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(232, 246, 255, 0.1);
 }
 
 html[data-season="christmas"] .av-footer-word .av-brand-wordmark::after {
