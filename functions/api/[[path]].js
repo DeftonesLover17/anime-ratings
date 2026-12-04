@@ -1038,9 +1038,9 @@ async function handleAdminUpsertAnime(request, env) {
     const state = await readState(env);
     const auth = await requireAuthenticatedUser(request, env, state);
     if (auth.response) return auth.response;
-    if (!isAdminUser(auth.user, env, state)) return json({ error: 'Apenas o administrador pode alterar o catalogo.' }, 403);
 
     const requestedId = typeof input.id === 'string' ? input.id.trim() : '';
+    if (requestedId && !isAdminUser(auth.user, env, state)) return json({ error: 'Apenas o administrador pode editar obras do catalogo.' }, 403);
     const existingIndex = requestedId
         ? state.animes.findIndex(anime => anime && anime.id === requestedId)
         : -1;
