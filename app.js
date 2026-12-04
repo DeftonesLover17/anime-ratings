@@ -5099,7 +5099,7 @@ function setupFormSubmissions() {
 
         window.AnivoidUI.bindCatalogSaveForm({
             baseUrl: API_BASE_URL,
-            canEdit: isCurrentUserAdmin,
+            canEdit: () => (document.getElementById('add-anime-form')?.dataset.mode === 'edit' ? isCurrentUserAdmin() : hasAuthSession()),
             readFields() {
                 const value = id => document.getElementById(id).value;
                 const logo = window.AnivoidUI.catalogLogoField().capture();
