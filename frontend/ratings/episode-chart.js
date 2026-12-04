@@ -55,6 +55,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                     <span class="av-ep-page-label" data-ep-page-label></span>
                     <button type="button" class="av-ep-page-btn" data-ep-page="1" aria-label="Próximo bloco de episódios">${arrow('right')}</button>
                 </div>
+                <button type="button" class="av-ep-friends-hint" data-ep-hint>Clique em <strong>Sua nota</strong> para ver também as notas dos amigos em cada episódio <span class="av-ep-hint-arrow" aria-hidden="true">→</span></button>
                 <div class="av-ep-toggle-wrap" data-ep-toggle-wrap>
                     <div class="av-ep-toggle" role="tablist" aria-label="Origem das notas por episódio" data-ep-toggle>
                         <span class="av-ep-toggle-thumb" aria-hidden="true" data-ep-thumb></span>
@@ -75,6 +76,7 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     const prevPageBtn = root.querySelector('[data-ep-page="-1"]');
     const nextPageBtn = root.querySelector('[data-ep-page="1"]');
     const toggleWrapEl = root.querySelector('[data-ep-toggle-wrap]');
+    const hintEl = root.querySelector('[data-ep-hint]');
     const toggleEl = root.querySelector('[data-ep-toggle]');
     const thumbEl = root.querySelector('[data-ep-thumb]');
     const profileBtn = root.querySelector('[data-ep-mode="profile"]');
@@ -445,10 +447,17 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     });
 
     const handleDocClick = (event) => {
-        if (drawerOpen && !toggleWrapEl.contains(event.target)) {
+        if (drawerOpen && !toggleWrapEl.contains(event.target) && !hintEl?.contains(event.target)) {
             setDrawerOpen(false);
         }
     };
+    hintEl?.addEventListener('click', () => {
+        if (!drawerOpen && getReviewers().length > 0) {
+            setDrawerOpen(true);
+        } else {
+            setMode('profile');
+        }
+    });
     const handleDocKeydown = (event) => {
         if (drawerOpen && event.key === 'Escape') {
             event.preventDefault();
