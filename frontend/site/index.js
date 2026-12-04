@@ -107,6 +107,20 @@ function createSite(browser, animate) {
         const identity = model.anime.id + ':' + model.profileId;
         const augmented = {
             ...model,
+            focusFriendInChart(friendId) {
+                if (!episodeChart || !episodeChart.identity.startsWith(model.anime.id + ':')) return;
+                episodeChart.selectReviewer?.(friendId, true);
+                const chartEl = browser.document.getElementById('av-episode-chart');
+                if (!chartEl) return;
+                const reduced = browser.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+                if (browser.lenis && !reduced) {
+                    try {
+                        browser.lenis.scrollTo(chartEl, { offset: -88, duration: 0.9 });
+                        return;
+                    } catch (_) {}
+                }
+                chartEl.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'center' });
+            },
             selected(episode) {
                 selectedEpisode = episode;
                 if (episodeChart && episodeChart.identity.startsWith(model.anime.id + ':')) {

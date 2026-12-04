@@ -1,5 +1,6 @@
 const { scoreMarkup } = require('../shared/dom');
 const { studioForAnime } = require('../../shared/studio-metadata');
+const { episodeWatched, parseScore } = require('../ratings/model');
 
 function createProjectAdapter(project, site) {
     const { state, statuses } = project;
@@ -204,6 +205,75 @@ function createProjectAdapter(project, site) {
         }
     }
 
+    function memberRecords() {
+        const currentViewer = viewer();
+        const seen = new Set();
+        const list = [];
+        for (const friend of state.friends || []) {
+            if (!friend?.id || seen.has(friend.id)) continue;
+            seen.add(friend.id);
+            const cleanName = String(friend.name || friend.id).replace(/\s*\(Você\)/i, '').trim() || friend.id;
+            list.push({
+                id: friend.id,
+                name: cleanName,
+                avatar: friend.avatar || '',
+                color: friend.color || '#ff7957',
+                isOwn: Boolean(currentViewer && friend.id === currentViewer),
+            });
+        }
+        return list;
+    }
+
+    function reviewerSummaries(anime) {
+        const totalEpisodes = Math.max(0, parseInt(anime?.episodes, 10) || 0);
+        return memberRecords().map((member) => {
+            const entry = ratingFor(anime, member.id);
+            const epMap = entry.episodeRatings && typeof entry.episodeRatings === 'object' ? entry.episodeRatings : {};
+            let ratedCount = 0;
+            for (const val of Object.values(epMap)) {
+                if (typeof parseScore(val) === 'number') ratedCount++;
+            }
+            const overall = parseScore(entry.overall);
+            return {
+                ...member,
+                ratedCount,
+                totalEpisodes,
+                overall: typeof overall === 'number' ? overall : null,
+            };
+        });
+    }
+
+    function friendRatingsFor(anime, excludeId, episode) {
+        const total = Math.max(0, parseInt(anime?.episodes, 10) || 0);
+        return memberRecords()
+            .filter((member) => member.id !== excludeId)
+            .map((member) => {
+                const entry = ratingFor(anime, member.id);
+                const rawEpScore = episode != null ? parseScore(entry.episodeRatings?.[episode]) : undefined;
+                const overall = parseScore(entry.overall);
+                const score = typeof rawEpScore === 'number'
+                    ? rawEpScore
+                    : episode == null || total <= 1
+                      ? (typeof overall === 'number' ? overall : null)
+                      : null;
+                const watched = episode != null
+                    ? episodeWatched(entry, episode)
+                    : Number(entry.episodesWatched) > 0;
+                return {
+                    ...member,
+                    score,
+                    overall: typeof overall === 'number' ? overall : null,
+                    watched,
+                };
+            })
+            .sort((a, b) => {
+                if ((b.score !== null) !== (a.score !== null)) return b.score !== null ? 1 : -1;
+                if (b.score !== null && a.score !== null && b.score !== a.score) return b.score - a.score;
+                if (b.watched !== a.watched) return b.watched ? 1 : -1;
+                return a.name.localeCompare(b.name);
+            });
+    }
+
     function renderEpisodeChart(host, anime, readOnly) {
         const id = anime.id,
             profileId = state.currentFriendId || '';
@@ -212,8 +282,10 @@ function createProjectAdapter(project, site) {
             anime,
             getAnime: () => animeById(id) || anime,
             profileId,
+            ownProfileId: viewer() || '',
             profileName: userName(profileId),
             isOwnProfile,
+            getReviewers: () => reviewerSummaries(animeById(id) || anime),
             readOnly: readOnly ?? !isOwnProfile,
         });
     }
@@ -228,6 +300,8 @@ function createProjectAdapter(project, site) {
             profileName: userName(profileId),
             readOnly,
             getRating: () => ratingFor(animeById(id) || anime, profileId),
+            getFriendsEpisodeRatings: (episode) => friendRatingsFor(animeById(id) || anime, profileId, episode),
+            getFriendsGeneralRatings: () => friendRatingsFor(animeById(id) || anime, profileId, null),
             async rate(episode, value) {
                 if (!canEdit()) throw Error('Apenas leitura');
                 state.setEpisodeRating(

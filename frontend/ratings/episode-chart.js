@@ -1,4 +1,5 @@
 const { element, escapeHtml: e, formatScore, arrow } = require('../shared/dom');
+const { parseScore } = require('./model');
 const {
     buildEpisodeChartData,
     pageIndexForEpisode,
@@ -32,8 +33,14 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     let waveTimer = 0;
 
     const identity = `${model.anime.id}:${model.profileId || ''}`;
-    let mode = shared.chartMode || (model.profileId ? 'profile' : 'average');
-    if (!model.profileId) mode = 'average';
+    if (!shared.inspectedByAnime) shared.inspectedByAnime = new Map();
+    let inspectedProfileId = shared.inspectedByAnime.get(model.anime.id) || model.profileId || '';
+    let mode = shared.chartMode || (inspectedProfileId ? 'profile' : 'average');
+    if (!inspectedProfileId) mode = 'average';
+    let drawerOpen = false;
+
+    const chevronSvg = '<svg class="av-ep-toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const checkSvg = '<svg class="av-ep-drawer-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
     const root = element(`<div class="av-ep-strip">
         <div class="av-ep-header">
@@ -48,10 +55,13 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                     <span class="av-ep-page-label" data-ep-page-label></span>
                     <button type="button" class="av-ep-page-btn" data-ep-page="1" aria-label="Próximo bloco de episódios">${arrow('right')}</button>
                 </div>
-                <div class="av-ep-toggle" role="tablist" aria-label="Origem das notas por episódio" data-ep-toggle>
-                    <span class="av-ep-toggle-thumb" aria-hidden="true" data-ep-thumb></span>
-                    <button type="button" class="av-ep-toggle-btn" role="tab" data-ep-mode="profile" aria-selected="false"></button>
-                    <button type="button" class="av-ep-toggle-btn" role="tab" data-ep-mode="average" aria-selected="false">Média geral</button>
+                <div class="av-ep-toggle-wrap" data-ep-toggle-wrap>
+                    <div class="av-ep-toggle" role="tablist" aria-label="Origem das notas por episódio" data-ep-toggle>
+                        <span class="av-ep-toggle-thumb" aria-hidden="true" data-ep-thumb></span>
+                        <button type="button" class="av-ep-toggle-btn" role="tab" data-ep-mode="profile" aria-selected="false"></button>
+                        <button type="button" class="av-ep-toggle-btn" role="tab" data-ep-mode="average" aria-selected="false">Média geral</button>
+                    </div>
+                    <div class="av-ep-friends-drawer" role="listbox" aria-label="Escolher avaliador" data-lenis-prevent="true" data-ep-drawer hidden></div>
                 </div>
             </div>
         </div>
@@ -64,18 +74,95 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     const pageLabelEl = root.querySelector('[data-ep-page-label]');
     const prevPageBtn = root.querySelector('[data-ep-page="-1"]');
     const nextPageBtn = root.querySelector('[data-ep-page="1"]');
+    const toggleWrapEl = root.querySelector('[data-ep-toggle-wrap]');
     const toggleEl = root.querySelector('[data-ep-toggle]');
     const thumbEl = root.querySelector('[data-ep-thumb]');
     const profileBtn = root.querySelector('[data-ep-mode="profile"]');
     const averageBtn = root.querySelector('[data-ep-mode="average"]');
+    const drawerEl = root.querySelector('[data-ep-drawer]');
     const gridEl = root.querySelector('[data-ep-grid]');
     const inspectEl = root.querySelector('[data-ep-inspect]');
 
     let latestData = null;
 
     const currentAnime = () => (typeof model.getAnime === 'function' ? model.getAnime() : model.anime) || model.anime;
-    const profileShortLabel = () => (model.isOwnProfile ? 'Sua nota' : `Nota de ${model.profileName || 'Perfil'}`);
-    const profileOwnerLabel = () => (model.isOwnProfile ? 'Sua nota' : model.profileName || 'Perfil');
+    const getReviewers = () => (typeof model.getReviewers === 'function' ? model.getReviewers() : []);
+    const activeReviewer = () => {
+        const list = getReviewers();
+        return list.find((r) => r.id === inspectedProfileId) || null;
+    };
+    const isViewingOwn = () => {
+        const rev = activeReviewer();
+        if (rev) return Boolean(rev.isOwn);
+        const ownId = model.ownProfileId || model.profileId || '';
+        return Boolean(inspectedProfileId) && inspectedProfileId === ownId;
+    };
+    const profileShortLabel = () => {
+        if (isViewingOwn()) return 'Sua nota';
+        const name = activeReviewer()?.name || model.profileName || 'Perfil';
+        return `Nota de ${name}`;
+    };
+    const profileOwnerLabel = () => {
+        if (isViewingOwn()) return 'Sua nota';
+        return activeReviewer()?.name || model.profileName || 'Perfil';
+    };
+
+    function avatarMarkup(avatar, name) {
+        if (avatar && (avatar.startsWith('data:') || avatar.startsWith('http'))) {
+            return `<img class="av-ep-drawer-avatar-img" src="${e(avatar)}" width="24" height="24" alt="">`;
+        }
+        return `<span class="av-ep-drawer-avatar-fallback" aria-hidden="true">${e(avatar || (name || '?').slice(0, 1).toUpperCase())}</span>`;
+    }
+
+    function summaryText(reviewer) {
+        if (reviewer.ratedCount > 0) {
+            const countText = reviewer.totalEpisodes > 1
+                ? `${reviewer.ratedCount}/${reviewer.totalEpisodes} eps`
+                : 'Avaliado';
+            return reviewer.overall !== null
+                ? `${countText} · ${formatScore(reviewer.overall)}`
+                : countText;
+        }
+        if (reviewer.overall !== null) {
+            return `Geral ${formatScore(reviewer.overall)}`;
+        }
+        return 'Sem notas';
+    }
+
+    function setDrawerOpen(nextOpen) {
+        const reviewers = getReviewers();
+        const canOpen = reviewers.length > 1;
+        drawerOpen = Boolean(nextOpen && canOpen);
+        drawerEl.hidden = !drawerOpen;
+        toggleWrapEl.classList.toggle('is-drawer-open', drawerOpen);
+        if (canOpen) {
+            profileBtn.setAttribute('aria-expanded', String(drawerOpen));
+        } else {
+            profileBtn.removeAttribute('aria-expanded');
+        }
+        if (drawerOpen) renderDrawer();
+    }
+
+    function renderDrawer() {
+        const reviewers = getReviewers();
+        if (reviewers.length <= 1) {
+            drawerEl.innerHTML = '';
+            return;
+        }
+        const itemsHtml = reviewers.map((rev) => {
+            const selected = rev.id === inspectedProfileId && mode === 'profile';
+            const displayLabel = rev.isOwn ? 'Sua nota (Você)' : rev.name;
+            return `<button type="button" class="av-ep-drawer-item${selected ? ' is-selected' : ''}" role="option" data-reviewer-id="${e(rev.id)}" aria-selected="${selected}">
+                <span class="av-ep-drawer-avatar">${avatarMarkup(rev.avatar, rev.name)}</span>
+                <span class="av-ep-drawer-info">
+                    <span class="av-ep-drawer-name" style="color:${e(rev.color || 'var(--av-ink)')}">${e(displayLabel)}</span>
+                    <span class="av-ep-drawer-meta">${e(summaryText(rev))}</span>
+                </span>
+                ${selected ? checkSvg : ''}
+            </button>`;
+        }).join('');
+        drawerEl.innerHTML = `<div class="av-ep-drawer-head"><span>Avaliadores na obra</span><span>${reviewers.length}</span></div><div class="av-ep-drawer-list">${itemsHtml}</div>`;
+    }
 
     function syncThumb() {
         if (disposed || !thumbEl || !toggleEl) return;
@@ -119,6 +206,13 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                         parts.push(
                             `<span class="av-ep-inspect-secondary">Média geral: <b>${formatScore(item.averageScore)}</b> (${voteLabel(item.voteCount)})</span>`,
                         );
+                    }
+                    const ownId = model.ownProfileId || '';
+                    if (!isViewingOwn() && ownId && ownId !== inspectedProfileId) {
+                        const ownRaw = parseScore(currentAnime()?.ratings?.[ownId]?.episodeRatings?.[item.episode]);
+                        if (typeof ownRaw === 'number') {
+                            parts.push(`<span class="av-ep-inspect-secondary">Sua nota: <b>${formatScore(ownRaw)}</b></span>`);
+                        }
                     }
                 } else {
                     if (item.voteCount > 0 && item.averageScore !== null) {
@@ -197,8 +291,12 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     function render({ animate = false } = {}) {
         if (disposed) return;
         const anime = currentAnime();
+        const reviewers = getReviewers();
+        if (reviewers.length > 0 && !reviewers.some((r) => r.id === inspectedProfileId)) {
+            inspectedProfileId = model.profileId || reviewers[0].id || '';
+        }
         const data = buildEpisodeChartData(anime, {
-            profileId: model.profileId || '',
+            profileId: inspectedProfileId || model.profileId || '',
             mode,
             page: pageIndex,
             viewport,
@@ -223,18 +321,28 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                 ? `${data.stats.ratedCount}/${data.total} com nota · ${data.stats.raterCount === 1 ? '1 avaliador' : `${data.stats.raterCount} avaliadores`}`
                 : `${data.total} episódios`;
         } else {
+            const ownerPrefix = isViewingOwn() ? '' : `${profileOwnerLabel()} · `;
             metaEl.textContent = data.stats.ratedCount > 0
-                ? `${data.stats.ratedCount}/${data.total} avaliados`
-                : `${data.total} episódios`;
+                ? `${ownerPrefix}${data.stats.ratedCount}/${data.total} avaliados`
+                : `${ownerPrefix}${data.total} episódios`;
         }
 
-        // Toggle labels & state
+        // Toggle labels & drawer trigger state
         const labelText = profileShortLabel();
-        profileBtn.textContent = labelText;
-        profileBtn.title = labelText;
+        const hasDrawer = reviewers.length > 1;
+        profileBtn.innerHTML = `<span class="av-ep-toggle-label">${e(labelText)}</span>${hasDrawer ? chevronSvg : ''}`;
+        profileBtn.title = hasDrawer ? `${labelText} — abrir gaveta de amigos` : labelText;
         profileBtn.hidden = !data.hasProfile;
         profileBtn.setAttribute('aria-selected', String(data.mode === 'profile'));
+        if (hasDrawer) {
+            profileBtn.setAttribute('aria-haspopup', 'listbox');
+            profileBtn.setAttribute('aria-expanded', String(drawerOpen));
+        } else {
+            profileBtn.removeAttribute('aria-haspopup');
+            profileBtn.removeAttribute('aria-expanded');
+        }
         profileBtn.classList.toggle('is-active', data.mode === 'profile');
+        if (drawerOpen) renderDrawer();
 
         averageBtn.setAttribute('aria-selected', String(data.mode === 'average'));
         averageBtn.classList.toggle('is-active', data.mode === 'average');
@@ -284,12 +392,27 @@ function createEpisodeChart(host, initialModel, shared = {}) {
 
     function setMode(nextMode) {
         if (nextMode !== 'profile' && nextMode !== 'average') return;
-        if (nextMode === 'profile' && !model.profileId) return;
+        if (nextMode === 'profile' && !inspectedProfileId && !model.profileId) return;
         if (mode === nextMode) return;
         mode = nextMode;
         shared.chartMode = nextMode;
         hoveredEpisode = null;
+        if (nextMode === 'average') setDrawerOpen(false);
         render({ animate: true });
+    }
+
+    function selectReviewer(nextId, animate = true) {
+        if (!nextId) return;
+        const changed = inspectedProfileId !== nextId || mode !== 'profile';
+        inspectedProfileId = nextId;
+        shared.inspectedByAnime.set(model.anime.id, nextId);
+        mode = 'profile';
+        shared.chartMode = 'profile';
+        setDrawerOpen(false);
+        if (changed) {
+            hoveredEpisode = null;
+            render({ animate });
+        }
     }
 
     function changePage(delta) {
@@ -302,8 +425,40 @@ function createEpisodeChart(host, initialModel, shared = {}) {
     }
 
     // Event bindings
-    profileBtn.addEventListener('click', () => setMode('profile'));
+    profileBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const hasDrawer = getReviewers().length > 1;
+        if (mode !== 'profile') {
+            setMode('profile');
+            if (event.target.closest('.av-ep-toggle-chevron') && hasDrawer) {
+                setDrawerOpen(true);
+            }
+            return;
+        }
+        if (hasDrawer) setDrawerOpen(!drawerOpen);
+    });
     averageBtn.addEventListener('click', () => setMode('average'));
+    drawerEl.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-reviewer-id]');
+        if (!option) return;
+        selectReviewer(option.dataset.reviewerId, true);
+    });
+
+    const handleDocClick = (event) => {
+        if (drawerOpen && !toggleWrapEl.contains(event.target)) {
+            setDrawerOpen(false);
+        }
+    };
+    const handleDocKeydown = (event) => {
+        if (drawerOpen && event.key === 'Escape') {
+            event.preventDefault();
+            setDrawerOpen(false);
+            profileBtn.focus();
+        }
+    };
+    document.addEventListener('click', handleDocClick);
+    document.addEventListener('keydown', handleDocKeydown);
+
     prevPageBtn.addEventListener('click', () => changePage(-1));
     nextPageBtn.addEventListener('click', () => changePage(1));
 
@@ -416,11 +571,14 @@ function createEpisodeChart(host, initialModel, shared = {}) {
             const match = gridEl.querySelector(`.av-ep-cell[data-episode="${ep}"]`);
             if (match) match.classList.add('is-selected');
         },
+        selectReviewer,
         destroy() {
             disposed = true;
             cancelAnimationFrame(rafThumb);
             cancelAnimationFrame(rafWave);
             clearTimeout(waveTimer);
+            document.removeEventListener('click', handleDocClick);
+            document.removeEventListener('keydown', handleDocKeydown);
             window.removeEventListener('resize', handleResize);
         },
     };
