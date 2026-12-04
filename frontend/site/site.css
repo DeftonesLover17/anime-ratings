@@ -2803,17 +2803,32 @@ html[data-season="christmas"][data-color-scheme="light"] body.av-app::before {
         linear-gradient(180deg, rgba(160, 190, 215, 0.14) 0%, transparent 100%);
 }
 
-/* Geada no vidro: micro-brilho frio cristalino na borda superior das superfícies */
-html[data-season="christmas"] :is(.av-card, .av-wb, .av-wb-friend-row, .av-studio-card, #av-episode-chart, .av-ep-friends-drawer, .av-activity-card) {
-    border-top-color: color-mix(in srgb, rgba(214, 236, 255, 0.42) 55%, var(--av-line));
+/* Geada no vidro: borda superior cristalina e reflexo frio visível nas superfícies principais */
+html[data-season="christmas"] :is(
+    #activities-feed-list > div,
+    .av-anime-card .av-card-poster,
+    .av-art-frame,
+    .av-studio-card,
+    .av-wb,
+    .av-wb-friend-row,
+    #av-episode-chart,
+    .av-ep-friends-drawer,
+    .av-friends-card,
+    .av-stats-panel,
+    .av-stats-consensus-card,
+    .av-recommendation
+) {
+    border-top-color: rgba(210, 236, 255, 0.36);
     box-shadow:
-        inset 0 1px 0 rgba(232, 246, 255, 0.16),
-        inset 0 12px 24px -16px rgba(190, 228, 255, 0.12);
+        inset 0 1px 0 rgba(240, 249, 255, 0.32),
+        inset 0 18px 28px -18px rgba(175, 222, 255, 0.24);
 }
 
 html[data-season="christmas"] #main-nav {
-    border-bottom-color: rgba(214, 236, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(232, 246, 255, 0.1);
+    border-bottom-color: rgba(210, 236, 255, 0.22);
+    box-shadow:
+        inset 0 1px 0 rgba(240, 249, 255, 0.22),
+        0 8px 24px -12px rgba(165, 215, 255, 0.16);
 }
 
 html[data-season="christmas"] .av-footer-word .av-brand-wordmark::after {
