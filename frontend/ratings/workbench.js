@@ -76,10 +76,9 @@ function createWorkbench(host, initialModel, shared) {
             <!-- View 1: Episode Editor -->
             <div class="av-episode-editor-view">
                 <div class="av-editor-heading"><div><p class="av-eyebrow">${total === 1 ? 'Registro de filme' : 'Registro de episódio'}</p><h3 id="av-editor-title"></h3></div><label class="av-watched"><input type="checkbox"><span>Assistido</span></label></div>
-                <form class="av-rating-form" novalidate><label for="av-score-input" class="av-score-label"></label><div class="av-score-row"><div><input id="av-score-input" name="score" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="—" aria-describedby="av-score-help av-score-error"><span>/ 10</span></div><div class="av-step-buttons"><button type="button" data-step="-.1" aria-label="Diminuir nota em 0,1">−</button><button type="button" data-step=".1" aria-label="Aumentar nota em 0,1">+</button></div></div><input class="av-score-range" type="range" min=".1" max="10" step=".1" aria-label="Ajustar a nota"><div class="av-scale-labels"><span>0,1</span><span>Escala / 10</span><span>10</span></div><p id="av-score-help" class="av-quiet">Digite com vírgula ou ponto. Ajustes em passos de 0,1.</p><p id="av-score-error" class="av-field-error" role="alert"></p><div class="av-editor-actions"><button type="submit" class="av-button av-button-accent">Salvar nota ${arrow()}</button><button type="button" class="av-button av-button-outline" data-next>Próximo episódio ${arrow('right')}</button></div></form>
+                <form class="av-rating-form" novalidate><label for="av-score-input" class="av-score-label"></label><div class="av-score-row"><div><input id="av-score-input" name="score" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="—" aria-describedby="av-score-help av-score-error"><span>/ 10</span></div><div class="av-step-buttons"><button type="button" data-step="-.1" aria-label="Diminuir nota em 0,1">−</button><button type="button" data-step=".1" aria-label="Aumentar nota em 0,1">+</button></div></div><input class="av-score-range" type="range" min=".1" max="10" step=".1" aria-label="Ajustar a nota"><div class="av-scale-labels"><span>0,1</span><span>Escala / 10</span><span>10</span></div><p id="av-score-help" class="av-quiet">Digite com vírgula ou ponto. Ajustes em passos de 0,1.</p><p id="av-score-error" class="av-field-error" role="alert"></p><div class="av-editor-actions"><button type="submit" class="av-button av-button-accent">Salvar nota ${arrow()}</button><button type="button" class="av-button av-button-outline av-button-remove-global" data-remove>Remover nota</button><button type="button" class="av-button av-button-outline" data-next>Próximo episódio ${arrow('right')}</button></div></form>
                 <div class="av-save-feedback" role="status" aria-live="polite">${model.readOnly ? 'Você está consultando as notas de ' + e(model.profileName) + '.' : 'Sua avaliação fica vinculada à sua conta.'}</div><button class="av-text-link av-retry" type="button" hidden>Tentar sincronizar novamente</button>
                 <section class="av-wb-friends" data-wb-friends="episode" aria-label="Avaliações dos amigos"></section>
-                <div class="av-rating-tools"><button type="button" data-revert>Reverter rascunho</button><button type="button" data-remove>Remover nota</button><button type="button" data-undo hidden>Desfazer última alteração</button></div>
                 <details class="av-bulk"><summary>Aplicar uma nota a vários episódios</summary><form><label for="av-bulk-score">Nota de 1 a 10</label><div><input id="av-bulk-score" name="bulkScore" type="number" min="1" max="10" step=".1" placeholder="Ex.: 8,5"><button class="av-button av-button-outline" type="submit">Aplicar</button></div><p class="av-quiet"></p><span role="alert"></span></form></details>
             </div>
 
@@ -345,8 +344,6 @@ function createWorkbench(host, initialModel, shared) {
         const valid = value !== undefined;
         const dirty = valid && value !== committed(selected);
         save.disabled = busy || model.readOnly || !dirty;
-        $('[data-revert]').disabled =
-            busy || !shared.drafts.has(draftKey(selected));
         $('[data-remove]').disabled =
             busy || model.readOnly || committed(selected) === null;
         checkbox.disabled = busy || model.readOnly;
@@ -501,7 +498,6 @@ function createWorkbench(host, initialModel, shared) {
                     ? 'Nota removida.'
                     : 'Nota ' + formatScore(value) + ' salva.',
             );
-            $('[data-undo]').hidden = false;
             refreshRail();
             refreshEditor();
         } catch (_) {
@@ -647,22 +643,9 @@ function createWorkbench(host, initialModel, shared) {
     next.addEventListener('click', (event) =>
         select(selected + 1, event.detail > 0),
     );
-    $('[data-revert]').addEventListener('click', () => {
-        shared.drafts.delete(draftKey(selected));
-        refreshEditor();
-        refreshRail();
-        feedback.textContent = 'Rascunho revertido.';
-    });
     $('[data-remove]').addEventListener('click', () => {
         draft('');
         commit(null);
-    });
-    $('[data-undo]').addEventListener('click', () => {
-        if (!undo) return;
-        const previous = undo;
-        select(previous.episode, false);
-        draft(previous.value === null ? '' : formatScore(previous.value));
-        commit(previous.value);
     });
     checkbox.addEventListener('change', async () => {
         const episode = selected;
