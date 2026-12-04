@@ -37,6 +37,7 @@ function createProjectAdapter(project, site) {
         const totalEpisodes = Math.max(0, parseInt(anime?.episodes, 10) || 0);
         const list = [];
         for (const member of memberRecords()) {
+            if (member.isOwn) continue;
             const entry = ratingFor(anime, member.id);
             const epMap = entry.episodeRatings && typeof entry.episodeRatings === 'object' ? entry.episodeRatings : {};
             let ratedEpisodes = 0;
