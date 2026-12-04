@@ -1775,13 +1775,8 @@ function decodeCatalogText(value) {
 function setAdminCatalogControlsVisibility() {
     const addButton = document.getElementById('open-add-anime');
     if (!addButton) return;
-    if (isCurrentUserAdmin()) {
-        addButton.classList.remove('hidden');
-        addButton.classList.add('inline-flex');
-    } else {
-        addButton.classList.add('hidden');
-        addButton.classList.remove('inline-flex');
-    }
+    addButton.classList.remove('hidden');
+    addButton.classList.add('inline-flex');
 }
 
 function updateCatalogLivePreview() {
@@ -1893,8 +1888,12 @@ function closeAnimeCatalogModal() {
 
 function openAnimeCatalogModal(anime = null) {
     if (window.AnivoidUI.catalogSaveForm()?.busy) return;
-    if (!isCurrentUserAdmin()) {
-        alert('Apenas o administrador pode alterar o catálogo de animes.');
+    if (anime && !isCurrentUserAdmin()) {
+        alert('Apenas o administrador pode editar obras do catálogo.');
+        return;
+    }
+    if (!anime && !hasAuthSession()) {
+        showRegistrationGate('login');
         return;
     }
 
