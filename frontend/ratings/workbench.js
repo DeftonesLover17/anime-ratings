@@ -78,6 +78,7 @@ function createWorkbench(host, initialModel, shared) {
                 <div class="av-editor-heading"><div><p class="av-eyebrow">${total === 1 ? 'Registro de filme' : 'Registro de episódio'}</p><h3 id="av-editor-title"></h3></div><label class="av-watched"><input type="checkbox"><span>Assistido</span></label></div>
                 <form class="av-rating-form" novalidate><label for="av-score-input" class="av-score-label"></label><div class="av-score-row"><div><input id="av-score-input" name="score" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="—" aria-describedby="av-score-help av-score-error"><span>/ 10</span></div><div class="av-step-buttons"><button type="button" data-step="-.1" aria-label="Diminuir nota em 0,1">−</button><button type="button" data-step=".1" aria-label="Aumentar nota em 0,1">+</button></div></div><input class="av-score-range" type="range" min=".1" max="10" step=".1" aria-label="Ajustar a nota"><div class="av-scale-labels"><span>0,1</span><span>Escala / 10</span><span>10</span></div><p id="av-score-help" class="av-quiet">Digite com vírgula ou ponto. Ajustes em passos de 0,1.</p><p id="av-score-error" class="av-field-error" role="alert"></p><div class="av-editor-actions"><button type="submit" class="av-button av-button-accent">Salvar nota ${arrow()}</button><button type="button" class="av-button av-button-outline" data-next>Próximo episódio ${arrow('right')}</button></div></form>
                 <div class="av-save-feedback" role="status" aria-live="polite">${model.readOnly ? 'Você está consultando as notas de ' + e(model.profileName) + '.' : 'Sua avaliação fica vinculada à sua conta.'}</div><button class="av-text-link av-retry" type="button" hidden>Tentar sincronizar novamente</button>
+                <section class="av-wb-friends" data-wb-friends="episode" aria-label="Avaliações dos amigos"></section>
                 <div class="av-rating-tools"><button type="button" data-revert>Reverter rascunho</button><button type="button" data-remove>Remover nota</button><button type="button" data-undo hidden>Desfazer última alteração</button></div>
                 <details class="av-bulk"><summary>Aplicar uma nota a vários episódios</summary><form><label for="av-bulk-score">Nota de 1 a 10</label><div><input id="av-bulk-score" name="bulkScore" type="number" min="1" max="10" step=".1" placeholder="Ex.: 8,5"><button class="av-button av-button-outline" type="submit">Aplicar</button></div><p class="av-quiet"></p><span role="alert"></span></form></details>
             </div>
@@ -142,6 +143,7 @@ function createWorkbench(host, initialModel, shared) {
                 </form>
 
                 <div class="av-global-feedback" role="status" aria-live="polite"></div>
+                <section class="av-wb-friends" data-wb-friends="global" aria-label="Avaliações dos amigos na obra"></section>
             </div>
         </div>
     </div>`);
@@ -177,6 +179,78 @@ function createWorkbench(host, initialModel, shared) {
     const globalFeedback = $('.av-global-feedback');
     const globalError = $('#av-global-score-error');
     const globalRailBtn = $('.av-rail-global-btn');
+    const epFriendsHost = $('[data-wb-friends="episode"]');
+    const globalFriendsHost = $('[data-wb-friends="global"]');
+
+    function friendAvatarHtml(avatar, name) {
+        if (avatar && (avatar.startsWith('data:') || avatar.startsWith('http'))) {
+            return `<img src="${e(avatar)}" width="24" height="24" alt="">`;
+        }
+        return `<span aria-hidden="true">${e(avatar || (name || '?').slice(0, 1).toUpperCase())}</span>`;
+    }
+
+    function renderFriendsSection(container, items, { heading, badge, noun, interactive }) {
+        if (!container) return;
+        if (!Array.isArray(items)) {
+            container.hidden = true;
+            container.replaceChildren();
+            return;
+        }
+        container.hidden = false;
+        if (items.length === 0) {
+            container.innerHTML = `<div class="av-wb-friends-head"><span>${e(heading)}</span><span class="av-wb-friends-badge">${e(badge)}</span></div><p class="av-wb-friends-empty">Nenhum amigo avaliou ${e(noun)} ainda.</p>`;
+            return;
+        }
+        const rows = items.map((item) => {
+            const hasScore = typeof item.score === 'number';
+            const perfect = hasScore && Math.round(item.score * 10) === 100;
+            const copy = hasScore
+                ? `<strong style="color:${e(item.color || 'var(--av-ink)')}">${e(item.name)}</strong> avaliou ${e(noun)} com`
+                : item.watched
+                  ? `<strong style="color:${e(item.color || 'var(--av-ink)')}">${e(item.name)}</strong> marcou como assistido · <span class="av-wb-friends-muted">sem nota</span>`
+                  : `<strong style="color:${e(item.color || 'var(--av-ink)')}">${e(item.name)}</strong> <span class="av-wb-friends-muted">ainda não avaliou</span>`;
+            const scoreStyle = hasScore
+                ? `color:${perfect ? 'var(--score-perfect, #f4cf6a)' : scoreColor(item.score).text}`
+                : '';
+            const scoreText = hasScore ? `${formatScore(item.score)}${perfect ? ' ✦' : ''}` : '—';
+            const tag = interactive ? 'button' : 'div';
+            const attrs = interactive
+                ? `type="button" data-focus-friend="${e(item.id)}" title="Ver todas as notas de ${e(item.name)} na faixa de episódios"`
+                : '';
+            return `<${tag} class="av-wb-friend-row${hasScore ? ' is-rated' : ''}${interactive ? ' is-interactive' : ''}" ${attrs}>
+                <span class="av-wb-friend-avatar">${friendAvatarHtml(item.avatar, item.name)}</span>
+                <span class="av-wb-friend-copy">${copy}</span>
+                <span class="av-wb-friend-score${hasScore ? '' : ' is-empty'}" style="${scoreStyle}">${scoreText}</span>
+            </${tag}>`;
+        }).join('');
+        container.innerHTML = `<div class="av-wb-friends-head"><span>${e(heading)}</span><span class="av-wb-friends-badge">${e(badge)}</span></div><div class="av-wb-friends-list">${rows}</div>`;
+    }
+
+    function refreshFriendsPanels() {
+        if (typeof model.getFriendsEpisodeRatings === 'function') {
+            const noun = total === 1 ? 'este filme' : 'este episódio';
+            const heading = total === 1 ? 'Avaliações dos amigos neste filme' : 'Avaliações dos amigos neste episódio';
+            const badge = total === 1 ? 'Filme' : `EP ${String(selected).padStart(2, '0')}`;
+            renderFriendsSection(epFriendsHost, model.getFriendsEpisodeRatings(selected), {
+                heading,
+                badge,
+                noun,
+                interactive: total > 1 && typeof model.focusFriendInChart === 'function',
+            });
+        } else if (epFriendsHost) {
+            epFriendsHost.hidden = true;
+        }
+        if (typeof model.getFriendsGeneralRatings === 'function') {
+            renderFriendsSection(globalFriendsHost, model.getFriendsGeneralRatings(), {
+                heading: 'Avaliações dos amigos na obra',
+                badge: 'Obra completa',
+                noun: 'esta obra',
+                interactive: total > 1 && typeof model.focusFriendInChart === 'function',
+            });
+        } else if (globalFriendsHost) {
+            globalFriendsHost.hidden = true;
+        }
+    }
 
     function paintGlobal() {
         const val = parseScore(globalInput.value);
@@ -233,6 +307,7 @@ function createWorkbench(host, initialModel, shared) {
             globalInput.value = currentOverall !== null ? formatScore(currentOverall) : '';
             globalRange.value = currentOverall || 5;
             paintGlobal();
+            refreshFriendsPanels();
         } else {
             if (episodeView) episodeView.style.display = 'block';
             if (globalView) globalView.style.display = 'none';
@@ -356,6 +431,7 @@ function createWorkbench(host, initialModel, shared) {
             : 'Marque os episódios assistidos antes de aplicar uma nota em lote.';
         $('.av-bulk [type=submit]').disabled = count === 0;
         paint();
+        refreshFriendsPanels();
     }
 
     function select(episode, animate) {
@@ -659,6 +735,12 @@ function createWorkbench(host, initialModel, shared) {
             if (!disposed) paint();
         }
     });
+    root.addEventListener('click', (event) => {
+        const friendBtn = event.target.closest('[data-focus-friend]');
+        if (friendBtn) {
+            model.focusFriendInChart?.(friendBtn.dataset.focusFriend);
+        }
+    });
     refreshRail();
     refreshEditor();
     model.selected?.(selected);
@@ -672,6 +754,7 @@ function createWorkbench(host, initialModel, shared) {
             model = nextModel;
             refreshRail();
             if (!root.contains(document.activeElement)) refreshEditor();
+            else refreshFriendsPanels();
         },
         destroy() {
             disposed = true;

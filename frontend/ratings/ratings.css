@@ -481,3 +481,126 @@ input.av-score-range::-moz-range-thumb { width: 11px; height: 11px; background: 
     min-height: 22px;
     font-weight: 500;
 }
+
+/* Friend Ratings Editorial Summary inside Workbench */
+.av-wb-friends {
+    margin-top: 16px;
+    padding-top: 18px;
+    border-top: 1px solid var(--av-line);
+}
+
+.av-wb-friends[hidden] {
+    display: none !important;
+}
+
+.av-wb-friends-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--av-muted);
+}
+
+.av-wb-friends-badge {
+    font-variant-numeric: tabular-nums;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--av-line) 85%, transparent);
+    background: color-mix(in srgb, var(--av-surface) 60%, transparent);
+    color: var(--av-ink);
+    font-size: 9.5px;
+}
+
+.av-wb-friends-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.av-wb-friend-row {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--av-line) 72%, transparent);
+    background: color-mix(in srgb, var(--av-surface) 52%, transparent);
+    color: var(--av-ink);
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.4;
+    transition: border-color 0.2s var(--av-ease), background-color 0.2s var(--av-ease), transform 0.2s var(--av-ease);
+}
+
+.av-wb-friend-row.is-interactive {
+    cursor: pointer;
+}
+
+.av-wb-friend-row.is-interactive:hover,
+.av-wb-friend-row.is-interactive:focus-visible {
+    border-color: color-mix(in srgb, var(--av-accent) 45%, var(--av-line));
+    background: color-mix(in srgb, var(--av-surface) 88%, transparent);
+    outline: none;
+}
+
+.av-wb-friend-avatar {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--av-ink) 8%, transparent);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.av-wb-friend-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.av-wb-friend-copy {
+    min-width: 0;
+    color: var(--av-ink);
+    overflow-wrap: anywhere;
+}
+
+.av-wb-friend-copy strong {
+    font-weight: 600;
+}
+
+.av-wb-friends-muted,
+.av-wb-friends-empty {
+    color: var(--av-muted);
+    font-size: 11.5px;
+}
+
+.av-wb-friends-empty {
+    margin: 4px 0 0;
+    line-height: 1.5;
+}
+
+.av-wb-friend-score {
+    font-family: var(--av-display);
+    font-size: 17px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+.av-wb-friend-score.is-empty {
+    color: var(--av-muted);
+    font-size: 14px;
+}
