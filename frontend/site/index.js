@@ -7,6 +7,7 @@ const { createEpisodeChart } = require('../ratings/episode-chart');
 const { createConversation } = require('../community/conversation');
 const { createProjectAdapter } = require('./project-adapter');
 const { mountDetailShell } = require('./detail-shell');
+const { createSnow } = require('./snow');
 const { scoreMarkup } = require('../shared/dom');
 
 function createSite(browser, animate) {
@@ -30,6 +31,25 @@ function createSite(browser, animate) {
 
     function mount() {
         browser.document.body.classList.add('av-app');
+        if (browser.document.documentElement?.dataset && !browser.document.documentElement.dataset.season) {
+            browser.document.documentElement.dataset.season = 'christmas';
+        }
+        const snow = createSnow(browser);
+        const snowToggle = browser.document.getElementById('av-snow-toggle');
+        const syncSnowToggle = () => {
+            if (!snowToggle) return;
+            const paused = snow.isPaused();
+            snowToggle.setAttribute('aria-pressed', String(paused));
+            const label = snowToggle.querySelector('span:last-child');
+            if (label) label.textContent = paused ? 'Neve pausada' : 'Neve ativa';
+        };
+        if (snowToggle) {
+            syncSnowToggle();
+            snowToggle.addEventListener('click', () => {
+                snow.setPaused(!snow.isPaused());
+                syncSnowToggle();
+            });
+        }
         browser.addEventListener('beforeunload', (event) => {
             if (!viewerId() || (!ratingState.drafts.size && !textDrafts.size))
                 return;
@@ -88,6 +108,7 @@ function createSite(browser, animate) {
             snapToHero();
             navigation.applyRoute(true);
             snapToHero();
+            snow.gust();
         };
         const observer = new browser.MutationObserver(enter);
         if (splash)

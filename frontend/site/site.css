@@ -25,6 +25,28 @@
     --av-on-accent: #fffaf0;
     --bg: var(--av-bg);
 }
+:root[data-season="christmas"] {
+    --av-bg: #0c1412;
+    --av-surface: #131f1b;
+    --av-ink: #f5f2eb;
+    --av-muted: #9eb0a7;
+    --av-line: #293d35;
+    --av-accent: #d94848;
+    --av-on-accent: #fffaf5;
+    --av-holiday-gold: #e6c36a;
+    --bg: var(--av-bg);
+}
+:root[data-season="christmas"][data-color-scheme="light"] {
+    --av-bg: #f3f5f2;
+    --av-surface: #ffffff;
+    --av-ink: #17241e;
+    --av-muted: #56685f;
+    --av-line: #c7d4cd;
+    --av-accent: #b83232;
+    --av-on-accent: #fffaf5;
+    --av-holiday-gold: #b88a24;
+    --bg: var(--av-bg);
+}
 :root[data-color-scheme="light"] #featured-banner-wrapper {
     --score-high: #13643d;
     --score-good: #35682b;
@@ -2741,4 +2763,84 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
 #export-backup-btn:active,
 #import-backup-btn:active {
     transform: translateY(0) scale(0.97);
+}
+
+/* 10. TEMA NATAL EDITORIAL & NEVE */
+#av-snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+}
+
+#av-snow-canvas[hidden] {
+    display: none;
+}
+
+html[data-season="christmas"] body.av-app::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 220px;
+    pointer-events: none;
+    z-index: 1;
+    background:
+        radial-gradient(65% 100% at 20% 0%, rgba(217, 72, 72, 0.09) 0%, transparent 72%),
+        radial-gradient(65% 100% at 82% 0%, rgba(230, 195, 106, 0.08) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(220, 238, 255, 0.055) 0%, transparent 100%);
+}
+
+html[data-season="christmas"][data-color-scheme="light"] body.av-app::before {
+    background:
+        radial-gradient(65% 100% at 20% 0%, rgba(184, 50, 50, 0.06) 0%, transparent 72%),
+        radial-gradient(65% 100% at 82% 0%, rgba(184, 138, 36, 0.06) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(160, 190, 215, 0.12) 0%, transparent 100%);
+}
+
+html[data-season="christmas"] .av-footer-word .av-brand-wordmark::after {
+    content: '✦';
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 0.42em;
+    vertical-align: super;
+    color: var(--av-holiday-gold, #e6c36a);
+    opacity: 0.85;
+}
+
+.av-snow-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    min-height: 32px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--av-line) 85%, transparent);
+    background: color-mix(in srgb, var(--av-surface) 65%, transparent);
+    color: var(--av-muted);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.av-snow-toggle:hover,
+.av-snow-toggle:focus-visible {
+    color: var(--av-ink);
+    border-color: color-mix(in srgb, var(--av-holiday-gold, var(--av-accent)) 55%, var(--av-line));
+    background: color-mix(in srgb, var(--av-surface) 95%, transparent);
+    outline: none;
+}
+
+.av-snow-toggle[aria-pressed="true"] {
+    opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #av-snow-canvas {
+        display: none;
+    }
 }
