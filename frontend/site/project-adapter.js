@@ -33,6 +33,44 @@ function createProjectAdapter(project, site) {
         return { synced: !state.lastSyncError };
     }
 
+    function watchersForAnime(anime) {
+        const totalEpisodes = Math.max(0, parseInt(anime?.episodes, 10) || 0);
+        const list = [];
+        for (const member of memberRecords()) {
+            const entry = ratingFor(anime, member.id);
+            const epMap = entry.episodeRatings && typeof entry.episodeRatings === 'object' ? entry.episodeRatings : {};
+            let ratedEpisodes = 0;
+            for (const val of Object.values(epMap)) {
+                if (typeof parseScore(val) === 'number') ratedEpisodes++;
+            }
+            const episodesWatched = Math.max(0, Number(entry.episodesWatched) || 0);
+            const overall = parseScore(entry.overall);
+            const score = typeof overall === 'number' ? overall : null;
+            const status = entry.status || '';
+            const hasWatched =
+                status === 'Completed' ||
+                episodesWatched > 0 ||
+                ratedEpisodes > 0 ||
+                score !== null;
+            if (!hasWatched) continue;
+            list.push({
+                ...member,
+                score,
+                episodesWatched,
+                totalEpisodes,
+                statusLabel: statuses[status]?.label || (status === 'Completed' || (totalEpisodes > 0 && episodesWatched >= totalEpisodes) ? 'Completo' : 'Assistindo'),
+            });
+        }
+        list.sort((a, b) => {
+            if (a.isOwn !== b.isOwn) return a.isOwn ? 1 : -1;
+            const sa = a.score ?? -1;
+            const sb = b.score ?? -1;
+            if (sa !== sb) return sb - sa;
+            return b.episodesWatched - a.episodesWatched;
+        });
+        return list;
+    }
+
     function cardModel(anime) {
         const rating = ratingFor(anime);
         const isMe = state.currentFriendId === viewer();
@@ -52,6 +90,7 @@ function createProjectAdapter(project, site) {
                     ? ratingFor(anime, viewer())
                     : null,
             friendName: userName(state.currentFriendId),
+            watchers: watchersForAnime(anime),
         };
     }
 
