@@ -2922,6 +2922,8 @@ html[data-season="christmas"] .av-footer-word .av-brand-wordmark::after {
 .av-anime-card:has(.av-card-watchers:hover),
 .av-anime-card:has(.av-card-watchers:focus-within) {
     z-index: 35;
+    content-visibility: visible;
+    contain: none;
 }
 
 .av-card-watchers {
