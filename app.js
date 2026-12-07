@@ -1747,6 +1747,60 @@ function avatarMarkup(user, sizeClass = 'w-14 h-14', fallbackText = '') {
     return `<span class="${sizeClass} rounded-full bg-white/5 border border-white/10 inline-flex items-center justify-center text-2xl shadow-[0_0_18px_rgba(0,0,0,0.45)]">${escapeHtml(avatar || fallbackText || 'U')}</span>`;
 }
 
+// Lê e otimiza imagem de avatar (até 10MB; preserva animação de GIFs e redimensiona imagens estáticas para WebP/JPEG leve)
+function readAvatarFileAsDataUrl(file, onLoad) {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+        alert('Por favor, selecione uma imagem com até 10MB.');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        const rawDataUrl = event.target?.result;
+        if (!rawDataUrl || typeof rawDataUrl !== 'string') return;
+        if (file.type === 'image/gif') {
+            onLoad(rawDataUrl);
+            return;
+        }
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const maxDim = 512;
+                let w = img.width || maxDim;
+                let h = img.height || maxDim;
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) {
+                        h = Math.max(1, Math.round((h * maxDim) / w));
+                        w = maxDim;
+                    } else {
+                        w = Math.max(1, Math.round((w * maxDim) / h));
+                        h = maxDim;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    onLoad(rawDataUrl);
+                    return;
+                }
+                ctx.drawImage(img, 0, 0, w, h);
+                let optimized = canvas.toDataURL('image/webp', 0.88);
+                if (!optimized.startsWith('data:image/webp')) {
+                    optimized = canvas.toDataURL('image/jpeg', 0.88);
+                }
+                onLoad(optimized.length < rawDataUrl.length ? optimized : rawDataUrl);
+            } catch (_) {
+                onLoad(rawDataUrl);
+            }
+        };
+        img.onerror = () => onLoad(rawDataUrl);
+        img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+}
+
 function getProfileStats(profileId = state.currentFriendId) {
     return window.AnivoidUI.profiles.profileStats(profileId, state.animes, state.activities);
 }
@@ -5200,24 +5254,14 @@ function initRegistrationOptions() {
         });
         
         avatarFileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                if (file.size > 2 * 1024 * 1024) {
-                    alert('Por favor, selecione uma imagem com menos de 2MB.');
-                    return;
+            const file = e.target.files?.[0];
+            readAvatarFileAsDataUrl(file, (base64Url) => {
+                regAvatarSelection = base64Url;
+                if (avatarInput) avatarInput.value = base64Url;
+                if (avatarTrigger) {
+                    avatarTrigger.innerHTML = `<img src="${escapeHtml(base64Url)}" class="w-8 h-8 rounded-full object-cover mx-auto border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.4)]" alt="avatar">`;
                 }
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const base64Url = event.target.result;
-                    regAvatarSelection = base64Url;
-                    if (avatarInput) avatarInput.value = base64Url;
-                    
-                    if (avatarTrigger) {
-                        avatarTrigger.innerHTML = `<img src="${escapeHtml(base64Url)}" class="w-8 h-8 rounded-full object-cover mx-auto border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.4)]" alt="avatar">`;
-                    }
-                };
-                reader.readAsDataURL(file);
-            }
+            });
         });
     }
 
@@ -6177,17 +6221,7 @@ function setupEditProfileModal() {
     if (avatarFileInput && !avatarFileInput.dataset.hooked) {
         avatarFileInput.dataset.hooked = 'true';
         avatarFileInput.addEventListener('change', (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            if (file.size > 3 * 1024 * 1024) {
-                alert('Por favor, selecione uma imagem com menos de 3MB.');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                syncAvatarPreview(event.target.result);
-            };
-            reader.readAsDataURL(file);
+            readAvatarFileAsDataUrl(e.target.files?.[0], syncAvatarPreview);
         });
     }
 
