@@ -1,7 +1,7 @@
 const { emailKey, usernameKey, validEmail } = require('./identity');
 const SESSION_IDLE_MS = 24 * 60 * 60 * 1000;
 const SESSION_ABSOLUTE_MS = 7 * 24 * 60 * 60 * 1000;
-const MAX_JSON_BYTES = 12 * 1024 * 1024;
+const MAX_JSON_BYTES = 16 * 1024 * 1024;
 const PROFILE_FIELDS = [
     'color',
     'avatar',

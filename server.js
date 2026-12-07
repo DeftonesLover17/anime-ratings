@@ -28,7 +28,7 @@ const PASSWORD_KEY_LENGTH = 32;
 
 const passwordPolicyError = security.passwordPolicyError;
 const MAX_EXTERNAL_IMAGE_URL_LENGTH = 4096;
-const MAX_DATA_IMAGE_LENGTH = 2 * 1024 * 1024;
+const MAX_DATA_IMAGE_LENGTH = 14 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGIN = 'https://anime-ratings.pages.dev';
 const sessionStore = createNodeSessions();
 const { API_LIMITS, createMemoryLimiter } = require('./shared/security/rate-limits');
