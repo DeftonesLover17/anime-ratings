@@ -1,5 +1,17 @@
 const ANIME_LOGO_CATALOG = [
     {
+        "slug": "overgeared",
+        "url": "logos/animes/overgeared.png",
+        "title": "Overgeared",
+        "aliases": ["Temppal: Item no Chikara", "テムパル～アイテムの力～"],
+        "ids": ["a_1796922361220_2y7ejt"],
+        "width": 1198,
+        "height": 284,
+        "ar": 4.22,
+        "tier": "standard",
+        "lightTone": false
+    },
+    {
         "slug": "fool-night",
         "url": "logos/animes/fool-night.png",
         "sourceUrls": [
