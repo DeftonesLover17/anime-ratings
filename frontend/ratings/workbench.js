@@ -79,7 +79,6 @@ function createWorkbench(host, initialModel, shared) {
                 <form class="av-rating-form" novalidate><label for="av-score-input" class="av-score-label"></label><div class="av-score-row"><div><input id="av-score-input" name="score" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="—" aria-describedby="av-score-help av-score-error"><span>/ 10</span></div><div class="av-step-buttons"><button type="button" data-step="-.1" aria-label="Diminuir nota em 0,1">−</button><button type="button" data-step=".1" aria-label="Aumentar nota em 0,1">+</button></div></div><input class="av-score-range" type="range" min=".1" max="10" step=".1" aria-label="Ajustar a nota"><div class="av-scale-labels"><span>0,1</span><span>Escala / 10</span><span>10</span></div><p id="av-score-help" class="av-quiet">Digite com vírgula ou ponto. Ajustes em passos de 0,1.</p><p id="av-score-error" class="av-field-error" role="alert"></p><div class="av-editor-actions"><button type="submit" class="av-button av-button-accent">Salvar nota ${arrow()}</button><button type="button" class="av-button av-button-outline av-button-remove-global" data-remove>Remover nota</button><button type="button" class="av-button av-button-outline" data-next>Próximo episódio ${arrow('right')}</button></div></form>
                 <div class="av-save-feedback" role="status" aria-live="polite">${model.readOnly ? 'Você está consultando as notas de ' + e(model.profileName) + '.' : 'Sua avaliação fica vinculada à sua conta.'}</div><button class="av-text-link av-retry" type="button" hidden>Tentar sincronizar novamente</button>
                 <section class="av-wb-friends" data-wb-friends="episode" aria-label="Avaliações dos amigos"></section>
-                <details class="av-bulk"><summary>Aplicar uma nota a vários episódios</summary><form><label for="av-bulk-score">Nota de 1 a 10</label><div><input id="av-bulk-score" name="bulkScore" type="number" min="1" max="10" step=".1" placeholder="Ex.: 8,5"><button class="av-button av-button-outline" type="submit">Aplicar</button></div><p class="av-quiet"></p><span role="alert"></span></form></details>
             </div>
 
             <!-- View 2: Global Rating Studio -->
@@ -347,8 +346,6 @@ function createWorkbench(host, initialModel, shared) {
         $('[data-remove]').disabled =
             busy || model.readOnly || committed(selected) === null;
         checkbox.disabled = busy || model.readOnly;
-        $('.av-bulk [type=submit]').disabled =
-            busy || !Number(rating().episodesWatched);
         input.readOnly = model.readOnly;
         range.disabled = model.readOnly;
         root.querySelectorAll('[data-step]').forEach((button) => {
@@ -430,12 +427,6 @@ function createWorkbench(host, initialModel, shared) {
             'Marcar inclui os episódios anteriores. Desmarcar também desmarca os posteriores.';
         next.hidden = total === 1;
         next.disabled = selected >= total;
-        const count = Number(rating().episodesWatched) || 0;
-        $('.av-bulk').hidden = total === 1 || model.readOnly;
-        $('.av-bulk p').textContent = count
-            ? `Substitui as notas dos episódios 1 a ${count}.`
-            : 'Marque os episódios assistidos antes de aplicar uma nota em lote.';
-        $('.av-bulk [type=submit]').disabled = count === 0;
         paint();
         refreshFriendsPanels();
     }
@@ -687,44 +678,6 @@ function createWorkbench(host, initialModel, shared) {
             showResult(await model.retry(), 'Dados salvos.');
         } finally {
             if (!disposed) retry.disabled = false;
-        }
-    });
-    $('.av-bulk form').addEventListener('submit', async (event) => {
-        event.preventDefault();
-        if (busy || model.readOnly) return;
-        const value = Number($('#av-bulk-score').value);
-        const alert = $('.av-bulk [role=alert]');
-        if (value < 1 || value > 10 || !Number.isFinite(value)) {
-            alert.textContent = 'Use uma nota de 1 a 10.';
-            return;
-        }
-        if (
-            !window.confirm(
-                'Aplicar ' +
-                    formatScore(value) +
-                    ' aos episódios 1 a ' +
-                    rating().episodesWatched +
-                    '?',
-            )
-        )
-            return;
-        busy = true;
-        paint();
-        alert.textContent = '';
-        try {
-            const result = await model.general(value);
-            if (!disposed) {
-                refreshRail();
-                refreshEditor();
-                showResult(result, 'Notas em lote atualizadas.');
-            }
-        } catch (_) {
-            if (!disposed)
-                alert.textContent =
-                    'Não foi possível aplicar as notas. Tente novamente.';
-        } finally {
-            busy = false;
-            if (!disposed) paint();
         }
     });
     root.addEventListener('click', (event) => {
