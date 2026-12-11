@@ -6989,6 +6989,30 @@ function resolveActivityAvatar(act) {
     return avatar || DEFAULT_AVATAR_SVG;
 }
 
+function formatActivityDetailsHtml(details) {
+    const safe = escapeHtml(String(details || ''));
+    const resolveColor = (score) => {
+        if (Math.round(score * 10) === 100) return 'var(--score-perfect, #f4cf6a)';
+        if (score >= 8) return 'var(--score-high, #6ee7b7)';
+        if (score >= 6) return 'var(--score-good, #a3e635)';
+        if (score >= 4) return 'var(--score-mid, #fbbf24)';
+        return 'var(--score-low, #f87171)';
+    };
+    return safe
+        .replace(/\b(nota\s+)(\d+(?:[.,]\d+)?)/gi, (_, prefix, rawScore) => {
+            const num = parseFloat(rawScore.replace(',', '.'));
+            if (!Number.isFinite(num) || num <= 0) return prefix + rawScore;
+            const formatted = rawScore.replace('.', ',');
+            const perfect = Math.round(num * 10) === 100;
+            const color = resolveColor(num);
+            return `${prefix}<span class="av-act-score-pill${perfect ? ' is-perfect' : ''}" style="--act-score-color:${color}">${formatted}${perfect ? ' ✦' : ''}</span>`;
+        })
+        .replace(/\b(epis[oó]dio\s+)(\d+)/gi, (_, prefix, epNum) => {
+            const padded = String(epNum).padStart(2, '0');
+            return `${prefix}<span class="av-act-ep-pill">${padded}</span>`;
+        });
+}
+
 function renderActivitiesFeed() {
     if (state.activeDetailAnimeId || state.filterMALStatus === 'Studios') return;
     const list = document.getElementById('activities-feed-list');
@@ -7091,7 +7115,7 @@ function renderActivitiesFeed() {
                     </span>
                 </div>
                 <p class="av-activity-text">
-                    <span>${escapeHtml(act.details)}</span> em
+                    <span>${formatActivityDetailsHtml(act.details)}</span> em
                     <a href="#obra/${encodeURIComponent(act.animeId)}" class="av-activity-anime-link select-anime-trigger" data-id="${escapeHtml(act.animeId)}">
                         ${escapeHtml(act.animeTitle)}
                     </a>
@@ -7160,7 +7184,7 @@ function renderActivityHistoryModal() {
                     </div>
                     <p class="text-[11px] text-gray-400 mt-1 leading-relaxed">
                         <span class="font-bold" style="color:${meta.color}">${escapeHtml(meta.label)}</span>
-                        ${escapeHtml(activity.details || 'interagiu')} em
+                        ${formatActivityDetailsHtml(activity.details || 'interagiu')} em
                         <span class="text-white/85 font-semibold">${escapeHtml(activity.animeTitle || 'Anime')}</span>
                     </p>
                 </div>
