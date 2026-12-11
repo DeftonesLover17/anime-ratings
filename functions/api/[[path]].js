@@ -857,7 +857,21 @@ function mergeStates(localState, serverState, loggedInUser, canEditCatalog = fal
             const phrases = { Watching: 'comecou a assistir', Completed: 'concluiu a obra', 'On Hold': 'colocou em espera', Dropped: 'abandonou a obra', 'Plan to Watch': 'adicionou a lista' };
             push('status', anime, phrases[after.status] || 'atualizou o status');
         }
-        if (after.overall > 0 && String(before.overall) !== String(after.overall)) push('rating', anime, 'avaliou com nota ' + after.overall);
+        const beforeEp = before.episodeRatings && typeof before.episodeRatings === 'object' ? before.episodeRatings : {};
+        const afterEp = after.episodeRatings && typeof after.episodeRatings === 'object' ? after.episodeRatings : {};
+        const changedEpEntries = Object.entries(afterEp).filter(([ep, val]) => {
+            const nextScore = Number(val);
+            const prevScore = Number(beforeEp[ep]);
+            return Number.isFinite(nextScore) && nextScore > 0 && prevScore !== nextScore;
+        });
+        if (changedEpEntries.length > 0 && changedEpEntries.length <= 3 && (Number(anime.episodes) || 0) !== 1) {
+            for (const [ep, val] of changedEpEntries) {
+                const formatted = String(Number(val)).replace('.', ',');
+                push('rating', anime, `deu nota ${formatted} no episódio ${ep}`);
+            }
+        } else if (after.overall > 0 && String(before.overall) !== String(after.overall)) {
+            push('rating', anime, 'avaliou com nota ' + String(after.overall).replace('.', ','));
+        }
         if (Number(after.episodesWatched) > Number(before.episodesWatched || 0) && Number(after.episodesWatched) !== Number(anime.episodes)) push('progress', anime, 'assistiu ao episodio ' + after.episodesWatched);
         for (const comment of anime.comments || []) {
             const prior = (previous?.comments || []).find(item => item.id === comment.id);

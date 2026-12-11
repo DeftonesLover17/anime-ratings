@@ -1131,8 +1131,13 @@ class AppState {
                 r.overall = catAvg > 0 ? catAvg : 0;
             }
             r.updatedAt = new Date().toISOString();
-            if (parseFloat(ratingVal) > 0) {
-                this.recordActivity('rating', anime, `avaliou com nota ${r.overall}`, friendId);
+            const epScore = parseFloat(ratingVal);
+            if (epScore > 0) {
+                const formattedEpScore = String(epScore).replace('.', ',');
+                const detailText = (parseInt(anime.episodes) || 0) === 1
+                    ? `avaliou com nota ${formattedEpScore}`
+                    : `deu nota ${formattedEpScore} no episódio ${parseInt(epNum, 10)}`;
+                this.recordActivity('rating', anime, detailText, friendId);
             }
             
             this.save();
