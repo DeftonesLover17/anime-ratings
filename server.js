@@ -201,6 +201,7 @@ function sanitizeRatings(ratings) {
                 safeWatchedEpisodesMap[safeEpisode] = !!watched;
             });
         }
+        const favEpNum = Number(rating.favoriteEpisode);
         safeRatings[escapeHtml(friendId, 80)] = {
             ...rating,
             animation: Number.isFinite(Number(rating.animation)) ? Number(rating.animation) : 0,
@@ -210,6 +211,7 @@ function sanitizeRatings(ratings) {
             status: escapeHtml(rating.status || 'Plan to Watch', 80),
             episodesWatched: Number.isFinite(Number(rating.episodesWatched)) ? Number(rating.episodesWatched) : 0,
             updatedAt: escapeHtml(rating.updatedAt || '', 40),
+            favoriteEpisode: Number.isSafeInteger(favEpNum) && favEpNum > 0 ? favEpNum : null,
             episodeRatings: safeEpisodeRatings,
             watchedEpisodesMap: safeWatchedEpisodesMap
         };

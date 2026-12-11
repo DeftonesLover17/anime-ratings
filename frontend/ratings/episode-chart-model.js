@@ -194,6 +194,10 @@ function buildEpisodeChartData(
     const profileEpMap = profileRating.episodeRatings && typeof profileRating.episodeRatings === 'object'
         ? profileRating.episodeRatings
         : {};
+    const rawFavEp = Number(profileRating.favoriteEpisode);
+    const profileFavoriteEpisode = Number.isSafeInteger(rawFavEp) && rawFavEp >= 1 && rawFavEp <= total
+        ? rawFavEp
+        : null;
     const { sums, counts, raterCount } = collectAverageMap(anime);
 
     let ratedCount = 0;
@@ -237,6 +241,7 @@ function buildEpisodeChartData(
             averageScore,
             voteCount,
             watched,
+            isFavorite: resolvedMode === 'profile' && profileFavoriteEpisode === ep,
         };
     }
 
@@ -268,6 +273,7 @@ function buildEpisodeChartData(
             average: ratedCount > 0 ? Math.round((totalScoreSum / ratedCount) * 10) / 10 : null,
             raterCount,
             profileOverallOnly,
+            favoriteEpisode: resolvedMode === 'profile' ? profileFavoriteEpisode : null,
         },
     };
 }

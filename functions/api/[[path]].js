@@ -299,6 +299,7 @@ function sanitizeRatings(ratings) {
             });
         }
         const safeFriendId = normalizeUsername(friendId) || escapeHtml(friendId, 80);
+        const favEpNum = Number(rating.favoriteEpisode);
         const nextRating = {
             ...rating,
             animation: Number.isFinite(Number(rating.animation)) ? Number(rating.animation) : 0,
@@ -308,6 +309,7 @@ function sanitizeRatings(ratings) {
             status: escapeHtml(rating.status || 'Plan to Watch', 80),
             episodesWatched: Number.isFinite(Number(rating.episodesWatched)) ? Number(rating.episodesWatched) : 0,
             updatedAt: escapeHtml(rating.updatedAt || '', 40),
+            favoriteEpisode: Number.isSafeInteger(favEpNum) && favEpNum > 0 ? favEpNum : null,
             episodeRatings: safeEpisodeRatings,
             watchedEpisodesMap: safeWatchedEpisodesMap
         };
@@ -871,6 +873,9 @@ function mergeStates(localState, serverState, loggedInUser, canEditCatalog = fal
             }
         } else if (after.overall > 0 && String(before.overall) !== String(after.overall)) {
             push('rating', anime, 'avaliou com nota ' + String(after.overall).replace('.', ','));
+        }
+        if (Number(after.favoriteEpisode) > 0 && Number(before.favoriteEpisode || 0) !== Number(after.favoriteEpisode)) {
+            push('rating', anime, `elegeu o episódio ${Number(after.favoriteEpisode)} como melhor episódio`);
         }
         if (Number(after.episodesWatched) > Number(before.episodesWatched || 0) && Number(after.episodesWatched) !== Number(anime.episodes)) push('progress', anime, 'assistiu ao episodio ' + after.episodesWatched);
         for (const comment of anime.comments || []) {

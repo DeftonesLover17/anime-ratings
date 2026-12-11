@@ -980,6 +980,30 @@
     }
 }
 
+/* Marcador discreto do Melhor Episódio na faixa do topo */
+.av-ep-cell.is-favorite-ep {
+    border-color: color-mix(in srgb, #f4cf6a 62%, var(--av-line));
+    box-shadow: inset 0 1px 0 rgba(255, 246, 212, 0.35), 0 0 14px -4px rgba(244, 207, 106, 0.3);
+}
+
+.av-ep-cell-crown {
+    font-size: 10px;
+    line-height: 1;
+    color: #f4cf6a;
+    text-shadow: 0 0 8px rgba(244, 207, 106, 0.45);
+}
+
+.av-ep-inspect-best {
+    color: #f4cf6a;
+    font-weight: 600;
+}
+
+:root[data-color-scheme="light"] .av-ep-cell-crown,
+:root[data-color-scheme="light"] .av-ep-inspect-best {
+    color: #9a6d0e;
+    text-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .av-ep-toggle-thumb,
     .av-ep-toggle-chevron,
