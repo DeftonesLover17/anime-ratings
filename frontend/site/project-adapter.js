@@ -304,6 +304,7 @@ function createProjectAdapter(project, site) {
                     score,
                     overall: typeof overall === 'number' ? overall : null,
                     watched,
+                    isFavoriteEpisode: Boolean(episode != null && Number(entry.favoriteEpisode) === Number(episode)),
                 };
             })
             .sort((a, b) => {
@@ -364,6 +365,13 @@ function createProjectAdapter(project, site) {
                 if (!canEdit()) throw Error('Apenas leitura');
                 state.setGeneralRating(id, profileId, value, applyToAll);
                 refreshNumbers(id);
+                return persist();
+            },
+            async favoriteEpisode(episode) {
+                if (!canEdit()) throw Error('Apenas leitura');
+                state.setFavoriteEpisode(id, profileId, episode);
+                refreshNumbers(id);
+                project.history(animeById(id));
                 return persist();
             },
             retry: persist,

@@ -27,7 +27,7 @@ function friendResponse(value) {
     return result;
 }
 function ratingResponse(value) {
-    return { ...select(value, ['animation', 'story', 'sound', 'overall', 'status', 'episodesWatched', 'updatedAt']),
+    return { ...select(value, ['animation', 'story', 'sound', 'overall', 'status', 'episodesWatched', 'updatedAt', 'favoriteEpisode']),
         episodeRatings: numericMap(value?.episodeRatings), watchedEpisodesMap: numericMap(value?.watchedEpisodesMap) };
 }
 function commentResponse(value) {

@@ -210,6 +210,9 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                     } else {
                         parts.push(`<span class="av-ep-inspect-muted">${e(profileOwnerLabel())}: sem nota</span>`);
                     }
+                    if (item.isFavorite) {
+                        parts.push(`<span class="av-ep-inspect-best">★ Melhor episódio</span>`);
+                    }
                     if (item.voteCount > 0 && item.averageScore !== null) {
                         parts.push(
                             `<span class="av-ep-inspect-secondary">Média geral: <b>${formatScore(item.averageScore)}</b> (${voteLabel(item.voteCount)})</span>`,
@@ -223,6 +226,9 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                         }
                     }
                 } else {
+                    if (item.isFavorite) {
+                        parts.push(`<span class="av-ep-inspect-best">★ Melhor episódio</span>`);
+                    }
                     if (item.voteCount > 0 && item.averageScore !== null) {
                         parts.push(
                             `<span class="av-ep-inspect-primary" data-tone="${item.tone}">Média geral: <b>${formatScore(item.averageScore)}</b>${item.perfect ? ' ✦' : ''} <em>(${voteLabel(item.voteCount)})</em></span>`,
@@ -263,6 +269,11 @@ function createEpisodeChart(host, initialModel, shared = {}) {
         }
 
         const summary = [];
+        if (stats.favoriteEpisode) {
+            summary.push(
+                `<span class="av-ep-inspect-best">★ Melhor episódio: <b>E${padEpisode(stats.favoriteEpisode, total)}</b></span>`,
+            );
+        }
         if (stats.highest) {
             summary.push(
                 `<span class="av-ep-inspect-muted">Pico: <b>E${padEpisode(stats.highest.episode, total)}</b> (${formatScore(stats.highest.score)})</span>`,
@@ -377,14 +388,16 @@ function createEpisodeChart(host, initialModel, shared = {}) {
                 const isSelected = item.episode === activeEpisode;
                 const delayMs = Math.min(idx * 10, 180);
                 const ariaDesc = item.score !== null
-                    ? `Episódio ${item.episode}, ${modeDescriptor}: nota ${scoreText}${item.perfect ? ' perfeita' : ''}`
-                    : `Episódio ${item.episode}, ${modeDescriptor}: sem nota`;
-                const badgeMarkup = item.perfect
-                    ? '<span class="av-ep-cell-star" aria-hidden="true">✦</span>'
-                    : data.mode === 'profile' && item.watched && item.score === null
-                      ? '<span class="av-ep-cell-seen" aria-hidden="true"></span>'
-                      : '';
-                return `<button type="button" class="av-ep-cell${isSelected ? ' is-selected' : ''}" data-episode="${item.episode}" data-tone="${item.tone}" data-rated="${item.score !== null}" style="--ep-ratio:${item.ratio};--ep-delay:${delayMs}ms" aria-label="${e(ariaDesc)}">
+                    ? `Episódio ${item.episode}, ${modeDescriptor}: nota ${scoreText}${item.perfect ? ' perfeita' : ''}${item.isFavorite ? ', melhor episódio' : ''}`
+                    : `Episódio ${item.episode}, ${modeDescriptor}: sem nota${item.isFavorite ? ', melhor episódio' : ''}`;
+                const badgeMarkup = item.isFavorite
+                    ? '<span class="av-ep-cell-crown" aria-hidden="true" title="Melhor episódio">★</span>'
+                    : item.perfect
+                      ? '<span class="av-ep-cell-star" aria-hidden="true">✦</span>'
+                      : data.mode === 'profile' && item.watched && item.score === null
+                        ? '<span class="av-ep-cell-seen" aria-hidden="true"></span>'
+                        : '';
+                return `<button type="button" class="av-ep-cell${isSelected ? ' is-selected' : ''}${item.isFavorite ? ' is-favorite-ep' : ''}" data-episode="${item.episode}" data-tone="${item.tone}" data-rated="${item.score !== null}" style="--ep-ratio:${item.ratio};--ep-delay:${delayMs}ms" aria-label="${e(ariaDesc)}">
                     <span class="av-ep-cell-bar" aria-hidden="true"></span>
                     <span class="av-ep-cell-wave" aria-hidden="true"></span>
                     <span class="av-ep-cell-head"><span class="av-ep-cell-num">E${epCode}</span>${badgeMarkup}</span>

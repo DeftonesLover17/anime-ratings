@@ -3,7 +3,7 @@
 (function (root) {
     const identity = require('./security/identity');
     const profileFields = ['color', 'avatar', 'banner', 'favoriteGenres', 'favoriteStudios', 'favoriteAnimes', 'activeTitle', 'featuredAnimeId'];
-    const ratingFields = ['animation', 'story', 'sound', 'overall', 'status', 'episodesWatched', 'updatedAt', 'episodeRatings', 'watchedEpisodesMap'];
+    const ratingFields = ['animation', 'story', 'sound', 'overall', 'status', 'episodesWatched', 'updatedAt', 'episodeRatings', 'watchedEpisodesMap', 'favoriteEpisode'];
     const commentFields = ['friendName', 'comment', 'timestamp', 'kind', 'title', 'episode', 'spoiler'];
     const blockedKeys = new Set(['__proto__', 'prototype', 'constructor']);
     const copy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));

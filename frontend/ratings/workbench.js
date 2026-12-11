@@ -51,6 +51,12 @@ function createWorkbench(host, initialModel, shared) {
                 <span class="av-rail-global-score" id="av-rail-global-score-val">—</span>
             </button>
 
+            <!-- Atalho sutil para o Melhor Episódio eleito (só aparece quando definido) -->
+            <button type="button" class="av-rail-best-btn" data-action="jump-best-ep" hidden>
+                <span class="av-rail-best-label"><span class="av-rail-best-star" aria-hidden="true">✦</span><span>Melhor episódio</span></span>
+                <span class="av-rail-best-ep" data-rail-best-ep>EP 01</span>
+            </button>
+
             <div class="av-episode-buttons" role="group" aria-label="Índice de episódios" data-lenis-prevent="true"></div>
             <label class="av-mobile-picker">Selecionar episódio<select aria-label="Selecionar episódio para avaliar"></select></label>
             <div class="av-episode-pagination"><button type="button" data-page="-1" aria-label="Episódios anteriores">${arrow('left')}</button><span></span><button type="button" data-page="1" aria-label="Próximos episódios">${arrow('right')}</button></div>
@@ -75,7 +81,7 @@ function createWorkbench(host, initialModel, shared) {
 
             <!-- View 1: Episode Editor -->
             <div class="av-episode-editor-view">
-                <div class="av-editor-heading"><div><p class="av-eyebrow">${total === 1 ? 'Registro de filme' : 'Registro de episódio'}</p><h3 id="av-editor-title"></h3></div><label class="av-watched"><input type="checkbox"><span>Assistido</span></label></div>
+                <div class="av-editor-heading"><div><p class="av-eyebrow">${total === 1 ? 'Registro de filme' : 'Registro de episódio'}</p><h3 id="av-editor-title"></h3></div><div class="av-editor-heading-controls"><button type="button" class="av-best-ep-btn" data-favorite-ep aria-pressed="false" hidden><svg class="av-best-ep-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.75l2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.12l-5.24 2.76 1-5.84-4.24-4.13 5.86-.85L12 2.75z"/></svg><span data-favorite-label>Melhor episódio</span></button><label class="av-watched"><input type="checkbox"><span>Assistido</span></label></div></div>
                 <form class="av-rating-form" novalidate><label for="av-score-input" class="av-score-label"></label><div class="av-score-row"><div><input id="av-score-input" name="score" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="—" aria-describedby="av-score-help av-score-error"><span>/ 10</span></div><div class="av-step-buttons"><button type="button" data-step="-.1" aria-label="Diminuir nota em 0,1">−</button><button type="button" data-step=".1" aria-label="Aumentar nota em 0,1">+</button></div></div><input class="av-score-range" type="range" min=".1" max="10" step=".1" aria-label="Ajustar a nota"><div class="av-scale-labels"><span>0,1</span><span>Escala / 10</span><span>10</span></div><p id="av-score-help" class="av-quiet">Digite com vírgula ou ponto. Ajustes em passos de 0,1.</p><p id="av-score-error" class="av-field-error" role="alert"></p><div class="av-editor-actions"><button type="submit" class="av-button av-button-accent">Salvar nota ${arrow()}</button><button type="button" class="av-button av-button-outline av-button-remove-global" data-remove>Remover nota</button><button type="button" class="av-button av-button-outline" data-next>Próximo episódio ${arrow('right')}</button></div></form>
                 <div class="av-save-feedback" role="status" aria-live="polite">${model.readOnly ? 'Você está consultando as notas de ' + e(model.profileName) + '.' : 'Sua avaliação fica vinculada à sua conta.'}</div><button class="av-text-link av-retry" type="button" hidden>Tentar sincronizar novamente</button>
                 <section class="av-wb-friends" data-wb-friends="episode" aria-label="Avaliações dos amigos"></section>
@@ -158,7 +164,15 @@ function createWorkbench(host, initialModel, shared) {
     const error = $('#av-score-error');
     const next = $('[data-next]');
     const retry = $('.av-retry');
+    const bestEpBtn = $('[data-favorite-ep]');
+    const bestEpLabel = $('[data-favorite-label]');
+    const railBestBtn = $('[data-action="jump-best-ep"]');
+    const railBestEpEl = $('[data-rail-best-ep]');
     const rating = () => model.getRating() || {};
+    const favoriteEp = () => {
+        const val = Number(rating().favoriteEpisode);
+        return Number.isSafeInteger(val) && val >= 1 && val <= total ? val : null;
+    };
     const committed = (episode) =>
         Number(rating().episodeRatings?.[episode]) > 0
             ? Number(rating().episodeRatings[episode])
@@ -210,6 +224,9 @@ function createWorkbench(host, initialModel, shared) {
                 : item.watched
                   ? 'marcou como assistido · sem nota'
                   : 'ainda não avaliou';
+            const favBadge = item.isFavoriteEpisode
+                ? '<span class="av-wb-friend-best" title="Eleito como o melhor episódio desta obra">✦ Melhor episódio</span>'
+                : '';
             const jumpBadge = interactive
                 ? '<span class="av-wb-friend-jump" aria-hidden="true">Ver faixa ↗</span>'
                 : '';
@@ -221,10 +238,10 @@ function createWorkbench(host, initialModel, shared) {
                 ? `type="button" data-focus-friend="${e(item.id)}" title="Ver todas as notas de ${e(item.name)} na faixa de episódios"`
                 : '';
             const rowStyle = `--friend-accent:${e(item.color || 'var(--av-accent)')};--friend-score-color:${scoreTone}`;
-            return `<${tag} class="av-wb-friend-row${hasScore ? ' is-rated' : ''}${perfect ? ' is-perfect' : ''}${interactive ? ' is-interactive' : ''}" style="${rowStyle}" ${attrs}>
+            return `<${tag} class="av-wb-friend-row${hasScore ? ' is-rated' : ''}${perfect ? ' is-perfect' : ''}${item.isFavoriteEpisode ? ' is-friend-best' : ''}${interactive ? ' is-interactive' : ''}" style="${rowStyle}" ${attrs}>
                 <span class="av-wb-friend-avatar">${friendAvatarHtml(item.avatar, item.name)}</span>
                 <span class="av-wb-friend-copy">
-                    <span class="av-wb-friend-top"><strong class="av-wb-friend-name">${e(item.name)}</strong>${jumpBadge}</span>
+                    <span class="av-wb-friend-top"><strong class="av-wb-friend-name">${e(item.name)}</strong>${favBadge}${jumpBadge}</span>
                     <span class="av-wb-friend-sub${hasScore ? '' : ' is-muted'}">${subCopy}</span>
                 </span>
                 <span class="av-wb-friend-score${hasScore ? '' : ' is-empty'}">${scoreInner}</span>
@@ -346,6 +363,9 @@ function createWorkbench(host, initialModel, shared) {
         $('[data-remove]').disabled =
             busy || model.readOnly || committed(selected) === null;
         checkbox.disabled = busy || model.readOnly;
+        if (bestEpBtn) {
+            bestEpBtn.disabled = busy || model.readOnly || typeof model.favoriteEpisode !== 'function';
+        }
         input.readOnly = model.readOnly;
         range.disabled = model.readOnly;
         root.querySelectorAll('[data-step]').forEach((button) => {
@@ -371,12 +391,19 @@ function createWorkbench(host, initialModel, shared) {
     }
 
     function refreshRail() {
+        const fav = favoriteEp();
         const page = episodeWindow(selected, total);
         rail.innerHTML = page.episodes
-            .map(
-                (episode) =>
-                    `<button type="button" data-episode="${episode}" aria-pressed="${episode === selected}" aria-label="Episódio ${episode}, ${committed(episode) === null ? 'sem nota' : 'nota ' + formatScore(committed(episode))}"><span>${String(episode).padStart(2, '0')}</span><span>Episódio ${String(episode).padStart(2, '0')}<small>${shared.drafts.has(draftKey(episode)) ? 'Rascunho' : episodeWatched(rating(), episode) ? 'Assistido' : 'Ainda não assistido'}</small></span>${scoreMarkup(committed(episode))}</button>`,
-            )
+            .map((episode) => {
+                const isBest = fav === episode;
+                const statusText = shared.drafts.has(draftKey(episode))
+                    ? 'Rascunho'
+                    : episodeWatched(rating(), episode)
+                      ? 'Assistido'
+                      : 'Ainda não assistido';
+                const bestTag = isBest ? ' <b class="av-rail-best-tag">✦ Melhor</b>' : '';
+                return `<button type="button" class="${isBest ? 'is-best-ep' : ''}" data-episode="${episode}" aria-pressed="${episode === selected}" aria-label="Episódio ${episode}, ${committed(episode) === null ? 'sem nota' : 'nota ' + formatScore(committed(episode))}${isBest ? ', eleito melhor episódio' : ''}"><span>${String(episode).padStart(2, '0')}</span><span>Episódio ${String(episode).padStart(2, '0')}<small>${statusText}${bestTag}</small></span>${scoreMarkup(committed(episode))}</button>`;
+            })
             .join('');
         const allEpisodes = Array.from(
             { length: total },
@@ -385,10 +412,18 @@ function createWorkbench(host, initialModel, shared) {
         picker.innerHTML = allEpisodes
             .map(
                 (episode) =>
-                    `<option value="${episode}" ${episode === selected ? 'selected' : ''}>Episódio ${String(episode).padStart(2, '0')} · ${formatScore(committed(episode))}</option>`,
+                    `<option value="${episode}" ${episode === selected ? 'selected' : ''}>${fav === episode ? '★ ' : ''}Episódio ${String(episode).padStart(2, '0')} · ${formatScore(committed(episode))}</option>`,
             )
             .join('');
         customPicker?.sync();
+        if (railBestBtn && railBestEpEl) {
+            railBestBtn.hidden = total <= 1 || fav === null;
+            if (fav !== null) {
+                railBestEpEl.textContent = `EP ${String(fav).padStart(2, '0')} →`;
+                railBestBtn.classList.toggle('is-current', activeMode === 'episode' && selected === fav);
+                railBestBtn.title = `Ir para o Episódio ${String(fav).padStart(2, '0')} (eleito melhor episódio)`;
+            }
+        }
         $('[data-page="-1"]').disabled = page.start <= 1;
         $('[data-page="1"]').disabled = page.end >= total;
         $('.av-episode-pagination span').textContent =
@@ -427,6 +462,24 @@ function createWorkbench(host, initialModel, shared) {
             'Marcar inclui os episódios anteriores. Desmarcar também desmarca os posteriores.';
         next.hidden = total === 1;
         next.disabled = selected >= total;
+        if (bestEpBtn && bestEpLabel) {
+            const fav = favoriteEp();
+            const isCurrentFav = fav === selected;
+            const canUseFav = total > 1 && (!model.readOnly ? typeof model.favoriteEpisode === 'function' : isCurrentFav);
+            bestEpBtn.hidden = !canUseFav;
+            bestEpBtn.classList.toggle('is-active', isCurrentFav);
+            bestEpBtn.setAttribute('aria-pressed', String(isCurrentFav));
+            bestEpLabel.textContent = isCurrentFav
+                ? 'Melhor episódio'
+                : fav !== null
+                  ? 'Eleger este como melhor'
+                  : 'Indicar melhor episódio';
+            bestEpBtn.title = isCurrentFav
+                ? 'Este é o seu melhor episódio desta obra. Clique para remover a indicação.'
+                : fav !== null
+                  ? `Substituir EP ${String(fav).padStart(2, '0')} e eleger o Episódio ${String(selected).padStart(2, '0')} como o melhor episódio`
+                  : `Indicar o Episódio ${String(selected).padStart(2, '0')} como o melhor episódio da obra`;
+        }
         paint();
         refreshFriendsPanels();
     }
@@ -680,6 +733,60 @@ function createWorkbench(host, initialModel, shared) {
             if (!disposed) retry.disabled = false;
         }
     });
+    if (railBestBtn) {
+        railBestBtn.addEventListener('click', (event) => {
+            const fav = favoriteEp();
+            if (fav !== null) select(fav, event.detail > 0);
+        });
+    }
+    if (bestEpBtn) {
+        bestEpBtn.addEventListener('click', async () => {
+            if (busy || model.readOnly || typeof model.favoriteEpisode !== 'function') return;
+            const episode = selected;
+            const isRemoving = favoriteEp() === episode;
+            busy = true;
+            paint();
+            feedback.textContent = isRemoving
+                ? 'Removendo indicação de melhor episódio…'
+                : `Indicando Episódio ${String(episode).padStart(2, '0')} como melhor episódio…`;
+            retry.hidden = true;
+            try {
+                const result = await model.favoriteEpisode(isRemoving ? null : episode);
+                if (disposed) return;
+                showResult(
+                    result,
+                    isRemoving
+                        ? 'Indicação de melhor episódio removida.'
+                        : `Episódio ${String(episode).padStart(2, '0')} eleito como o melhor episódio.`,
+                );
+                refreshRail();
+                refreshEditor();
+                if (!isRemoving) {
+                    shared.animate(
+                        bestEpBtn,
+                        [
+                            { transform: 'scale(0.95)' },
+                            { transform: 'scale(1.04)' },
+                            { transform: 'scale(1)' },
+                        ],
+                        {
+                            channel: 'best-ep-pop',
+                            duration: 280,
+                            easing: 'cubic-bezier(.22,1,.36,1)',
+                        },
+                    );
+                }
+            } catch (_) {
+                if (!disposed) {
+                    feedback.textContent = 'Não foi possível salvar a indicação de melhor episódio.';
+                    retry.hidden = false;
+                }
+            } finally {
+                busy = false;
+                if (!disposed) paint();
+            }
+        });
+    }
     root.addEventListener('click', (event) => {
         const friendBtn = event.target.closest('[data-focus-friend]');
         if (friendBtn) {

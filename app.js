@@ -1191,6 +1191,25 @@ class AppState {
         this.save();
     }
 
+    setFavoriteEpisode(animeId, friendId, epNum) {
+        const anime = this.animes.find(a => a.id === animeId);
+        if (!anime) return;
+        this.initFriendRatingIfMissing(anime, friendId);
+        const r = anime.ratings[friendId];
+        const maxEps = parseInt(anime.episodes, 10) || 0;
+        const epInt = parseInt(epNum, 10);
+        if (!epNum || !Number.isSafeInteger(epInt) || epInt < 1 || (maxEps > 0 && epInt > maxEps)) {
+            r.favoriteEpisode = null;
+            r.updatedAt = new Date().toISOString();
+            this.save();
+            return;
+        }
+        r.favoriteEpisode = epInt;
+        r.updatedAt = new Date().toISOString();
+        this.recordActivity('rating', anime, `elegeu o episódio ${epInt} como melhor episódio`, friendId);
+        this.save();
+    }
+
     toggleEpisodeWatched(animeId, friendId, epNum, isWatched) {
         const anime = this.animes.find(a => a.id === animeId);
         if (anime) {
