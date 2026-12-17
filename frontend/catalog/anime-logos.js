@@ -1,5 +1,18 @@
 const ANIME_LOGO_CATALOG = [
     {
+        "slug": "orb-on-the-movements-of-the-earth",
+        "url": "logos/animes/orb.png",
+        "sourceUrls": ["https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt33044444%2Fimg&output=png&trim=10&w=520&h=210&fit=inside"],
+        "title": "Orb: On the Movements of the Earth",
+        "aliases": ["チ。-地球の運動について-"],
+        "ids": ["a_1797392881778_xmt529"],
+        "width": 295,
+        "height": 210,
+        "ar": 1.4,
+        "tier": "emblem",
+        "lightTone": false
+    },
+    {
         "slug": "overgeared",
         "url": "logos/animes/overgeared.png",
         "title": "Overgeared",
