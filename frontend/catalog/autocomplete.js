@@ -787,7 +787,7 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
 
                     const coverInput = document.getElementById('form-anime-cover');
                     if (coverInput) {
-                        coverInput.value = image;
+                        coverInput.value = imageUrl(image) || image;
                     }
 
                     getCatalogLogoField(document, { discover: discoverAnimeLogo, updatePreview: updateCatalogLivePreview })
