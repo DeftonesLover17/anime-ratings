@@ -1,5 +1,18 @@
 const ANIME_LOGO_CATALOG = [
     {
+        "slug": "arcane-season-2",
+        "url": "logos/animes/arcane-season-2.png",
+        "sourceUrls": ["https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt11126994%2Fimg&output=png&trim=10&w=520&h=210&fit=inside"],
+        "title": "Arcane Season 2",
+        "aliases": [],
+        "ids": ["a_1797826401156_3oxoho"],
+        "width": 1200,
+        "height": 487,
+        "ar": 2.46,
+        "tier": "stacked",
+        "lightTone": false
+    },
+    {
         "slug": "orb-on-the-movements-of-the-earth",
         "url": "logos/animes/orb.png",
         "sourceUrls": ["https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt33044444%2Fimg&output=png&trim=10&w=520&h=210&fit=inside"],
