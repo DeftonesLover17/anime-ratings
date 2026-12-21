@@ -20,6 +20,7 @@ const STUDIO_LOGOS = {
     'Madhouse': 'logos/madhouse.png',
     'MAPPA': 'logos/mappa.png',
     'Bones': 'logos/bones.png',
+    'Fortiche': 'logos/fortiche.png',
     'Wit Studio': 'logos/wit_studio.png',
     'Gainax': 'logos/gainax.png',
     'Kyoto Animation': 'logos/kyoto_animation.png',

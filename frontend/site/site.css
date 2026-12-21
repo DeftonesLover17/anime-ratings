@@ -1701,6 +1701,9 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
 }
 
 /* Studio Trigger & monochrome white logos in Light Mode: turn black for crystal-clear contrast */
+/* The official 350px wordmark has 73px of transparent space on the right. */
+.av-credit-logo img[data-av-studio="Fortiche"] { transform: translateX(10%); }
+:root[data-color-scheme="light"] img[data-av-studio="Fortiche"],
 :root[data-color-scheme="light"] img[data-av-studio="Trigger"],
 :root[data-color-scheme="light"] img[data-av-studio="trigger"],
 :root[data-color-scheme="light"] img[src*="trigger.png"],
