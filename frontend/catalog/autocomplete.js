@@ -79,6 +79,28 @@ function scoreAnimeRelevance(anime, rawQuery) {
     return pts;
 }
 
+function mergeSearchResult(results, anime, metadata) {
+    if (!anime) return;
+    const titles = item => [item.title, item.title_english, item.title_japanese]
+        .filter(value => typeof value === 'string' && value.trim())
+        .map(value => value.normalize('NFKC').trim().toLowerCase());
+    const year = item => item.year || item.aired?.prop?.from?.year;
+    let match = results.find(item => anime.mal_id && item.mal_id === anime.mal_id);
+    if (!match && anime.isKitsu) {
+        const aliases = titles(anime);
+        const candidates = results.filter(item => !item.isKitsu &&
+            (!year(item) || !year(anime) || Number(year(item)) === Number(year(anime))) &&
+            titles(item).some(title => aliases.includes(title)));
+        if (candidates.length === 1) match = candidates[0];
+    }
+    if (!match) {
+        results.push({ ...anime });
+    } else if (metadata.isUnknownStudio(metadata.studioForAnime(match))) {
+        const credit = metadata.studioForAnime(anime);
+        if (!metadata.isUnknownStudio(credit)) match.studio = credit;
+    }
+}
+
 function initCatalogAutocomplete({ document, studioMetadata, standardStudioName, escapeHtml, getStudioLogo, updateCatalogLivePreview,
     request = fetch, setTimer = setTimeout, clearTimer = clearTimeout, discoverAnimeLogo = defaultDiscoverAnimeLogo }) {
     // --- MYANIMELIST AUTOCOMPLETE SEARCH (JIKAN API) ---
@@ -234,11 +256,7 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
                 'monogatariseries': 'Shaft',
                 'sengokuyouko': 'White Fox'
             };
-            if (fallbacks[clean]) return fallbacks[clean];
-            for (const [key, studio] of Object.entries(fallbacks)) {
-                if (clean.includes(key) || key.includes(clean)) return studio;
-            }
-            return '';
+            return Object.hasOwn(fallbacks, clean) ? fallbacks[clean] : '';
         }
 
         const fetchWithTimeout = async (url, timeoutMs = 3200) => {
@@ -441,26 +459,14 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
             const response = await fetchWithTimeout(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=12`, 6500);
             if (!response.ok) throw new Error('API request failed');
             const json = await response.json();
-            const list = json.data || [];
-            list.forEach(anime => {
-                if ((!anime.studios || anime.studios.length === 0) && anime.title) {
-                    const fb = getStudioFallbackByTitle(anime.title) || getStudioFallbackByTitle(anime.title_english) || getStudioFallbackByTitle(anime.title_japanese);
-                    if (fb) anime.studios = [{ name: fb }];
-                }
-            });
-            return list;
+            return json.data || [];
         };
 
         const fetchAnimeMALById = async (malId) => {
             const response = await fetchWithTimeout(`https://api.jikan.moe/v4/anime/${malId}`, 5500);
             if (!response.ok) throw new Error('API request failed');
             const json = await response.json();
-            const anime = json.data || null;
-            if (anime && (!anime.studios || anime.studios.length === 0) && anime.title) {
-                const fb = getStudioFallbackByTitle(anime.title) || getStudioFallbackByTitle(anime.title_english) || getStudioFallbackByTitle(anime.title_japanese);
-                if (fb) anime.studios = [{ name: fb }];
-            }
-            return anime;
+            return json.data || null;
         };
 
         const fetchAnimeKitsu = async (query) => {
@@ -498,12 +504,7 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
                         }
                     });
 
-                    let studioName = studioMetadata.kitsuStudio(anime, included);
-
-                    if (!studioName || studioName.toLowerCase() === 'desconhecido') {
-                        const fb = getStudioFallbackByTitle(titleCanonical) || getStudioFallbackByTitle(titleEnglish) || getStudioFallbackByTitle(titleJapanese);
-                        if (fb) studioName = fb;
-                    }
+                    const studioName = studioMetadata.kitsuStudio(anime, included);
 
                     return {
                         mal_id: 'kitsu_' + anime.id,
@@ -546,23 +547,8 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
         // Intelligent resilient multi-provider search (Canonical + Jikan + Kitsu with Relevance Sorting)
         const searchAnimeMAL = async (query) => {
             try {
-                const seen = new Set();
-                const malTitles = new Set();
                 const mergedResults = [];
-                const titleKeysFor = (anime) => [anime?.title_english, anime?.title, anime?.title_japanese]
-                    .map(normalizeAnimeSearchText)
-                    .filter(Boolean);
-                const addResult = (anime) => {
-                    if (!anime) return;
-                    const key = anime.mal_id || anime.kitsuId || `${anime.title}-${anime.title_english}`;
-                    if (seen.has(key)) return;
-                    if (anime.isKitsu && titleKeysFor(anime).some(t => malTitles.has(t))) return;
-                    seen.add(key);
-                    if (!anime.isKitsu) {
-                        titleKeysFor(anime).forEach(t => malTitles.add(t));
-                    }
-                    mergedResults.push(anime);
-                };
+                const addResult = anime => mergeSearchResult(mergedResults, anime, studioMetadata);
 
                 // 1. Instant match from verified canonical catalog
                 const normQuery = normalizeAnimeSearchText(query);
@@ -605,6 +591,13 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
                         r.value.forEach(addResult);
                     }
                 });
+
+                for (const item of mergedResults) {
+                    if (!studioMetadata.isUnknownStudio(studioMetadata.studioForAnime(item))) continue;
+                    const fallback = [item.title, item.title_english, item.title_japanese]
+                        .map(getStudioFallbackByTitle).find(Boolean);
+                    if (fallback) item.studios = [{ name: fallback }];
+                }
 
                 // 3. Smart Relevance Re-ranking
                 mergedResults.sort((a, b) => scoreAnimeRelevance(b, query) - scoreAnimeRelevance(a, query));
@@ -971,4 +964,4 @@ function initCatalogAutocomplete({ document, studioMetadata, standardStudioName,
     }
 }
 
-module.exports = { initCatalogAutocomplete, scoreAnimeRelevance };
+module.exports = { mergeSearchResult, initCatalogAutocomplete, scoreAnimeRelevance };

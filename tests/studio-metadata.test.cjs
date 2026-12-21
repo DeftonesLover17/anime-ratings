@@ -90,3 +90,30 @@ test('malformed imported studio records do not interrupt catalog loading', () =>
     ];
     assert.equal(kitsuStudio(anime, included), '');
 });
+
+test('catalog fills absent credits and preserves joint animation credits', () => {
+    for (const [title, studio] of [
+        ['Arcane', 'Fortiche'], ['Arcane Season 2', 'Fortiche'],
+        ['Overgeared', 'J.C.Staff'], ['Blue Eye Samurai', 'Blue Spirit'],
+        ['Orb: On the Movements of the Earth', 'Madhouse'],
+        ['Demon Slayer: Kimetsu no Yaiba - Swordsmith Village Arc', 'Ufotable'],
+        ['SPY x FAMILY Part 2', 'Wit Studio × CloverWorks'],
+        ['SPY x FAMILY - CODE: White', 'Wit Studio × CloverWorks']
+    ]) assert.equal(standardStudioName(studioForAnime({ title, studio: 'Desconhecido' })), studio);
+});
+
+test('Kitsu supplements a missing MAL studio without replacing present credits or mixing years', () => {
+    const { mergeSearchResult } = require('../frontend/catalog/autocomplete');
+    const results = [];
+    const add = item => mergeSearchResult(results, item, require('../shared/studio-metadata'));
+    const base = { title: 'Sample', mal_id: 123, year: 2023 };
+    add(base);
+    const second = { ...base, isKitsu: true, mal_id: 'kitsu_1', studios: [{ name: 'Bones' }] };
+    add({ ...second, year: 2024, mal_id: 'kitsu_2' });
+    assert.equal(studioForAnime(results[0]), 'Desconhecido');
+    add(second);
+    add({ ...base, studio: 'Other' });
+    assert.equal(results.length, 2);
+    assert.equal(studioForAnime(results[0]), 'Bones');
+    assert.equal(base.studio, undefined);
+});

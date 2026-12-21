@@ -12,6 +12,17 @@ function titleKey(value) {
 // Exact title aliases only: a franchise can change studios between installments.
 // Confirmed by https://www.cyberpunk.net/en/edgerunners2 (Creators).
 const verifiedStudios = new Map([
+    ['Arcane', 'Fortiche'],
+    ['Arcane Season 2', 'Fortiche'],
+    ['Blue Eye Samurai', 'Blue Spirit'],
+    ['Overgeared', 'J.C.Staff'],
+    ['Temppal: Item no Chikara', 'J.C.Staff'],
+    ['テムパル～アイテムの力～', 'J.C.Staff'],
+    ['Orb: On the Movements of the Earth', 'Madhouse'],
+    ['チ。―地球の運動について―', 'Madhouse'],
+    ['Demon Slayer: Kimetsu no Yaiba - Swordsmith Village Arc', 'Ufotable'],
+    ['SPY x FAMILY Part 2', 'Wit Studio × CloverWorks'],
+    ['SPY x FAMILY - CODE: White', 'Wit Studio × CloverWorks'],
     ['Cyberpunk: Edgerunners II', 'Trigger'],
     ['Cyberpunk: Edgerunners 2', 'Trigger'],
     ['サイバーパンク: エッジランナーズ II', 'Trigger'],
@@ -38,13 +49,16 @@ function verifiedStudio(...titles) {
 function studioForAnime(anime = {}) {
     if (!anime || typeof anime !== 'object') return 'Desconhecido';
     if (typeof anime.studio === 'string' && !isUnknownStudio(anime.studio)) return anime.studio.trim();
+    const confirmed = verifiedStudio(anime.title, anime.title_english, anime.japaneseTitle, anime.title_japanese);
+    if (confirmed.includes('×')) return confirmed;
     const imported = Array.isArray(anime.studios) ? anime.studios.find((studio) => typeof studio?.name === 'string' && !isUnknownStudio(studio.name)) : null;
-    return imported?.name.trim() || verifiedStudio(anime.title, anime.title_english, anime.japaneseTitle, anime.title_japanese) || 'Desconhecido';
+    return imported?.name.trim() || confirmed || 'Desconhecido';
 }
 
 function standardStudioName(name) {
     const raw = (typeof name === 'string' ? name : '').trim();
     if (!raw) return 'Desconhecido';
+
 
     const known = {
         'ufotable': 'Ufotable',
@@ -52,6 +66,7 @@ function standardStudioName(name) {
         'mappa': 'MAPPA',
         'bones': 'Bones',
         'witstudio': 'Wit Studio',
+        'witstudiocloverworks': 'Wit Studio × CloverWorks',
         'gainax': 'Gainax',
         'kyotoanimation': 'Kyoto Animation',
         'whitefox': 'White Fox',
