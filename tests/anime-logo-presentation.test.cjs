@@ -22,6 +22,19 @@ test('Fool Night uses its bundled logo for the saved external source and preserv
     assert.equal(resolveAnimeLogo({ ...anime, logoDisabled: true }), null);
 });
 
+test('GROTESQQQUE replaces the wrong Metahub beast variant with the official bundled logo', () => {
+    const anime = {
+        id: 'a_1798339850831_hxknid',
+        title: 'Grotesqqque',
+        japaneseTitle: 'GROTESQQQUE -グロテスク-',
+        logoUrl: 'https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt35233952%2Fimg&output=png&trim=10&w=520&h=210&fit=inside'
+    };
+    assert.equal(resolveAnimeLogo(anime).url, 'logos/animes/grotesqqque.png');
+    assert.equal(resolveAnimeLogo({ japaneseTitle: 'GROTESQQQUE -グロテスク-' }).url, 'logos/animes/grotesqqque.png');
+    assert.equal(resolveAnimeLogo({ ...anime, logoUrl: 'https://example.com/custom-gtq.png' }).url, 'https://example.com/custom-gtq.png');
+    assert.equal(resolveAnimeLogo({ ...anime, logoDisabled: true }), null);
+});
+
 test('every anime logo catalog entry exists on disk with valid optical metrics', () => {
     assert.ok(ANIME_LOGO_CATALOG.length >= 79);
     const validTiers = new Set(['emblem', 'stacked', 'standard', 'wide']);

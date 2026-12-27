@@ -1,5 +1,28 @@
 const ANIME_LOGO_CATALOG = [
     {
+        "slug": "grotesqqque",
+        "url": "logos/animes/grotesqqque.png",
+        "sourceUrls": [
+            "https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt35233952%2Fimg&output=png&trim=10&w=520&h=210&fit=inside",
+            "https://images.metahub.space/logo/medium/tt35233952/img"
+        ],
+        "title": "GROTESQQQUE",
+        "aliases": [
+            "Grotesqqque",
+            "GROTESQQQUE -グロテスク-",
+            "グロテスク"
+        ],
+        "ids": [
+            "a_1798339850831_hxknid",
+            "kitsu_50879"
+        ],
+        "width": 2020,
+        "height": 448,
+        "ar": 4.51,
+        "tier": "standard",
+        "lightTone": false
+    },
+    {
         "slug": "arcane-season-2",
         "url": "logos/animes/arcane-season-2.png",
         "sourceUrls": ["https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt11126994%2Fimg&output=png&trim=10&w=520&h=210&fit=inside"],

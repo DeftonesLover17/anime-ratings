@@ -1012,9 +1012,11 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="stacked"] .av-detail-title-logo { max-height: clamp(86px, 8.2vw, 116px); max-width: min(100%, 385px); }
 .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="stacked"] .av-detail-title-logo[src="logos/animes/arcane-season-2.png"] { max-height: clamp(130px, 12vw, 180px); max-width: min(100%, 600px); }
 .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="standard"] .av-detail-title-logo { max-height: clamp(68px, 6.4vw, 94px); max-width: min(100%, 465px); }
+.av-app #detail-title.av-detail-title-has-logo[data-logo-tier="standard"] .av-detail-title-logo[src$="logos/animes/grotesqqque.png"] { max-height: clamp(84px, 8vw, 118px); max-width: min(100%, 532px); }
 .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="wide"] .av-detail-title-logo { max-height: clamp(54px, 5.2vw, 76px); max-width: min(100%, 535px); }
 html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[data-logo-light="true"] .av-detail-title-logo { filter: brightness(0.14) contrast(1.15); }
 html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[data-logo-light="false"] .av-detail-title-logo { filter: drop-shadow(0 2px 10px rgba(17, 19, 15, 0.16)); }
+html[data-color-scheme="light"] .av-app :is(#detail-title,.av-hero-title).av-detail-title-has-logo .av-detail-title-logo[src$="logos/animes/grotesqqque.png"] { filter: drop-shadow(0.75px 0 0 rgba(17, 19, 15, 0.78)) drop-shadow(-0.75px 0 0 rgba(17, 19, 15, 0.78)) drop-shadow(0 0.75px 0 rgba(17, 19, 15, 0.78)) drop-shadow(0 -0.75px 0 rgba(17, 19, 15, 0.78)) drop-shadow(0 6px 16px rgba(17, 19, 15, 0.18)); }
 .av-app #detail-japanese-title { color: var(--av-muted); font: 12px/1.6 var(--av-body); }
 .av-detail-totals { display: flex; align-items: start; gap: 36px; margin-top: 30px; }
 .av-detail-totals > div { display: flex; flex-direction: column; gap: 8px; }
@@ -2149,6 +2151,7 @@ html[data-color-scheme="light"] .av-app #detail-title.av-detail-title-has-logo[d
     .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="stacked"] .av-detail-title-logo { max-height: clamp(64px, 16.5vw, 82px); max-width: min(100%, 255px); }
     .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="stacked"] .av-detail-title-logo[src="logos/animes/arcane-season-2.png"] { max-height: clamp(104px, 28vw, 142px); max-width: min(100%, 350px); }
     .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="standard"] .av-detail-title-logo { max-height: clamp(52px, 13.5vw, 68px); max-width: min(100%, 290px); }
+    .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="standard"] .av-detail-title-logo[src$="logos/animes/grotesqqque.png"] { max-height: clamp(64px, 16.5vw, 84px); max-width: min(100%, 330px); }
     .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="wide"] .av-detail-title-logo { max-height: clamp(42px, 10.8vw, 56px); max-width: min(100%, 315px); }
     .av-detail-title-block > .av-eyebrow { gap: 8px; font-size: 9px; }
     .av-app #detail-japanese-title { font-size: 10px; }
