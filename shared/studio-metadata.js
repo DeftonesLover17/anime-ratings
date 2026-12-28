@@ -36,6 +36,10 @@ const verifiedStudios = new Map([
     // Official credits: https://www.foolnight.com/ (Sunrise / Shaft).
     ['Fool Night', 'Sunrise × Shaft'],
     ['フールナイト', 'Sunrise × Shaft'],
+    // Official credits: https://movie-gtq123.com/ (Animation Production: CloverWorks).
+    ['GROTESQQQUE', 'CloverWorks'],
+    ['GROTESQQQUE -グロテスク-', 'CloverWorks'],
+    ['グロテスク', 'CloverWorks'],
 ].map(([title, studio]) => [titleKey(title), studio]));
 
 function verifiedStudio(...titles) {

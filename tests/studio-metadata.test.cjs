@@ -98,7 +98,9 @@ test('catalog fills absent credits and preserves joint animation credits', () =>
         ['Orb: On the Movements of the Earth', 'Madhouse'],
         ['Demon Slayer: Kimetsu no Yaiba - Swordsmith Village Arc', 'Ufotable'],
         ['SPY x FAMILY Part 2', 'Wit Studio × CloverWorks'],
-        ['SPY x FAMILY - CODE: White', 'Wit Studio × CloverWorks']
+        ['SPY x FAMILY - CODE: White', 'Wit Studio × CloverWorks'],
+        ['Grotesqqque', 'CloverWorks'],
+        ['GROTESQQQUE -グロテスク-', 'CloverWorks']
     ]) assert.equal(standardStudioName(studioForAnime({ title, studio: 'Desconhecido' })), studio);
 });
 
