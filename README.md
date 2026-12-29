@@ -25,7 +25,7 @@ npm start
 | `frontend/site/rating-comparison.js` | Notas do usuário autenticado e do amigo lado a lado nos cards, incluindo estados sem nota. |
 | `frontend/site/site.css` e CSS por tela | Shell e estilos editoriais; estatísticas, perfis, catálogo, amigos e notificações têm arquivos separados, concatenados na ordem original pelo build. |
 | `frontend/site/project-adapter.js` | Ponte explícita entre os módulos visuais e o estado legado; permissões e comandos da aplicação. |
-| `frontend/catalog/anime-awards.js` e `frontend/site/awards.js` | Vitórias do Crunchyroll Anime Awards por temporada e edição. As três primeiras categorias são os destaques editoriais. Novas edições requerem atualização manual das fontes, resultados e nomes alternativos. |
+| `frontend/catalog/anime-awards.js` e `frontend/site/awards.js` | Vitórias do Crunchyroll Anime Awards por temporada e edição, com gatilho em louros e folha de exibição editorial em tela cheia (`#av-awards-panel`). As três primeiras categorias são os destaques editoriais. Novas edições requerem atualização manual das fontes, resultados e nomes alternativos. |
 | `frontend/site/studio-presentation.js` | Logos, cores, descrições e validação de URLs usados na apresentação dos estúdios. |
 | `frontend/catalog/autocomplete.js` | Busca e preenchimento assistido de obras no formulário do catálogo; inicializada pela ponte da UI. |
 | `frontend/catalog/default-animes.js` | Catálogo inicial estático, separado da lógica de estado e de sincronização. |

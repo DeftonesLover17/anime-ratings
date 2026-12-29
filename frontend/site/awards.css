@@ -1,8 +1,12 @@
-/* Awards sit in the title row on wide screens. Keep the poster and chart tracks. */
+/* Awards trigger and Ceremony Exhibition Folio. */
 #av-awards[hidden] { display: none; }
 #av-awards {
     --award-gold: #ffcf67;
     --award-link: #f7db9c;
+    --award-brand: #ff6e1a;
+    --award-display: 'Anivoid Display', 'Syne', sans-serif;
+    --award-ceremony: 'Syncopate', 'Anivoid Display', sans-serif;
+    --award-serif: 'Playfair Display', Georgia, serif;
     justify-self: center;
     min-width: 0;
     max-width: 100%;
@@ -11,7 +15,9 @@
 html[data-color-scheme="light"] #av-awards {
     --award-gold: #865000;
     --award-link: #704400;
+    --award-brand: #c54900;
 }
+
 @media (min-width: 1371px) {
     .av-detail-header:has(#av-awards:not([hidden])) {
         /* Center the laurels in the space between the title art and the studio. */
@@ -31,6 +37,8 @@ html[data-color-scheme="light"] #av-awards {
     #av-awards { grid-column: 1/-1; }
     .av-detail-header:has(#av-awards:not([hidden])) { row-gap: 18px; }
 }
+
+/* --- On-page Trigger --- */
 #av-awards .av-awards-trigger {
     display: flex;
     flex-direction: column;
@@ -43,52 +51,101 @@ html[data-color-scheme="light"] #av-awards {
     background: none;
     color: inherit;
     font: 600 12px/1.25 var(--av-body);
-    border-radius: 5px;
+    border-radius: 0;
 }
 .av-awards-logo {
-    width: clamp(232px,14vw,270px);
+    display: block;
+    width: clamp(232px,14vw,276px);
     max-width: 100%;
-    aspect-ratio: 270/35;
-    background: currentColor;
-    mask: url('/logos/anime-awards.webp') center/contain no-repeat;
+    height: auto;
     margin-bottom: 6px;
 }
-.av-awards-row { display: flex; align-items: center; justify-content: center; gap: clamp(8px,1vw,18px); max-width: 100%; }
+.av-awards-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px,1vw,18px);
+    max-width: 100%;
+}
 .av-award {
     min-width: 0;
     display: flex;
     justify-content: center;
     align-items: center;
     text-align: center;
-    font: 700 clamp(13px,.96vw,15px)/1.16 var(--av-body);
-    letter-spacing: -.015em;
-    color: color-mix(in srgb, var(--av-ink) 80%, var(--av-muted));
+    font: 700 clamp(13px,.96vw,15px)/1.16 var(--award-display);
+    letter-spacing: -.02em;
+    color: color-mix(in srgb, var(--av-ink) 82%, var(--av-muted));
 }
 .av-award:first-child { color: var(--award-gold); }
-.av-award:nth-child(3) { color: color-mix(in srgb, var(--av-ink) 42%, var(--av-muted)); }
+.av-award:nth-child(3) { color: color-mix(in srgb, var(--av-ink) 48%, var(--av-muted)); }
 .av-award > span { max-width: 9em; text-wrap: balance; }
-.av-award small { display: block; margin-top: 4px; font: 600 11px/1.1 var(--av-body); letter-spacing: .04em; }
+.av-award small {
+    display: block;
+    margin-top: 5px;
+    font: 700 9.5px/1.1 var(--award-ceremony);
+    letter-spacing: .14em;
+    opacity: .85;
+}
 .av-award::before, .av-award::after {
-    content: ""; width: 35px; height: 35px; flex: none;
-    margin: 0 -6px; background: currentColor;
+    content: "";
+    width: 35px;
+    height: 35px;
+    flex: none;
+    margin: 0 -6px;
+    background: currentColor;
     mask: url('/logos/award-laurel.svg') center/contain no-repeat;
 }
 .av-award::after { transform: scaleX(-1); }
+
+.av-award-overflow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 26px;
+    padding-inline: 6px;
+    border: 1px solid color-mix(in srgb, var(--award-gold) 45%, var(--av-line));
+    color: var(--award-gold);
+    font: 700 10px/1 var(--award-ceremony);
+    letter-spacing: .08em;
+    flex-shrink: 0;
+}
+
 .av-awards-link {
-    display: flex; gap: 10px; align-items: center; justify-content: center;
-    color: var(--award-link); min-height: 44px; width: 100%; white-space: nowrap;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    color: var(--award-link);
+    min-height: 44px;
+    width: 100%;
+    white-space: nowrap;
     transition: color .2s, transform .2s;
 }
 .av-awards-link::before, .av-awards-link::after {
-    content: ""; height: 1px; width: min(17%,76px);
+    content: "";
+    height: 1px;
+    width: min(17%,76px);
     background: linear-gradient(90deg, transparent, currentColor);
-    opacity: .5; transform-origin: right; transition: transform .36s ease, opacity .3s;
+    opacity: .5;
+    transform-origin: right;
+    transition: transform .36s ease, opacity .3s;
 }
-.av-awards-link::after { transform-origin: left; background: linear-gradient(90deg,currentColor,transparent); }
+.av-awards-link::after {
+    transform-origin: left;
+    background: linear-gradient(90deg, currentColor, transparent);
+}
 .av-awards-link span { position: relative; }
 .av-awards-link span::after {
-    content: ""; position: absolute; inset: auto 0 -4px; height: 1px;
-    background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+    content: "";
+    position: absolute;
+    inset: auto 0 -4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .3s ease;
 }
 .av-awards-link svg { width: 28px; height: 28px; flex: none; }
 .av-awards-link path { transform-origin: 15px 15px; transform: rotate(-45deg); transition: transform .36s ease; }
@@ -101,52 +158,569 @@ html[data-color-scheme="light"] #av-awards {
 .av-awards-trigger:is(:focus-visible,:hover) .av-awards-link path { transform: rotate(0); }
 .av-awards-trigger:active .av-awards-link { transform: scale(.97); }
 
-/* The native dialog handles focus containment, Escape and focus restoration. */
+/* --- Full-Viewport Ceremony Exhibition Folio --- */
 html:has(#av-awards-panel[open]) { overflow: hidden; }
-#av-awards-panel {
-    position: fixed; inset: 0; margin: auto; padding: 0;
-    width: min(800px,94vw); max-height: 88dvh;
-    color: var(--av-ink); background: var(--av-bg);
-    border: 1px solid var(--av-line); border-radius: 16px;
-    overflow: auto; overscroll-behavior: contain; text-align: left;
-    font: 500 15px/1.4 var(--av-body); overflow-wrap: anywhere;
+
+#av-awards-panel.av-folio,
+#av-awards-panel.av-folio *,
+#av-awards-panel.av-folio *::before,
+#av-awards-panel.av-folio *::after {
+    box-sizing: border-box;
 }
-#av-awards-panel[open] { animation: av-award-enter .24s ease-out; }
-#av-awards-panel::backdrop { background: #07050fc4; backdrop-filter: blur(7px); }
-#av-awards-panel header, .av-award-edition { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-#av-awards-panel header {
-    background: var(--av-bg); border-bottom: 1px solid var(--av-line);
-    position: sticky; top: 0; z-index: 1; padding: 24px 32px;
+#av-awards-panel.av-folio {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--av-bg);
+    color: var(--av-ink);
+    text-align: left;
+    font: 400 15px/1.5 var(--av-body);
 }
-#av-awards-panel header button {
-    width: 44px; height: 44px; flex: none; background: transparent; border: 1px solid var(--av-line);
-    font: 24px/1 var(--av-body); border-radius: 50%; color: inherit;
+#av-awards-panel.av-folio:not([open]) { display: none; }
+#av-awards-panel.av-folio::backdrop { background: transparent; }
+
+.av-folio-backdrop-watermark {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 37%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 2vw 2vh;
 }
-#av-awards-panel header button:hover { border-color: currentColor; }
-#av-awards-panel p, #av-awards-panel footer {
-    font: 600 11px/1.4 var(--av-body); text-transform: uppercase; letter-spacing: .1em; color: var(--award-link);
+.av-folio-watermark-svg {
+    width: min(60vw, 940px);
+    height: auto;
+    color: var(--av-ink);
+    opacity: .03;
+    transform: translateY(16%);
 }
-#av-awards-panel p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#av-awards-panel h2 { font: 600 clamp(28px,3vw,44px)/1.15 var(--av-display); margin: 5px 0 0; }
-#av-awards-panel section, #av-awards-panel footer { padding: 14px 32px 22px; }
-#av-awards-panel h3 { color: var(--award-link); font: 600 20px/1.2 var(--av-body); }
-#av-awards-panel a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; }
-#av-awards-panel ol { list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 32px; }
-#av-awards-panel li { padding: 12px 0; border-top: 1px solid var(--av-line); }
-#av-awards-panel li:only-child { grid-column: 1/-1; }
-#av-awards-panel small { display: block; color: var(--av-muted); font-size: 13px; margin-top: 3px; }
-@keyframes av-award-enter { from { opacity: 0; transform: translateY(9px); } }
-@media(max-width:760px) {
+html[data-color-scheme="light"] .av-folio-watermark-svg { opacity: .045; }
+
+/* Masthead Bar */
+.av-folio-masthead {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px var(--av-page-gutter);
+    border-bottom: 1px solid var(--av-line);
+    background: color-mix(in srgb, var(--av-bg) 94%, transparent);
+}
+.av-folio-masthead-brand {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+.av-folio-wordmark {
+    display: block;
+    width: clamp(190px, 18vw, 290px);
+    height: auto;
+    flex-shrink: 0;
+}
+.av-folio-masthead-sep {
+    width: 1px;
+    height: 22px;
+    background: var(--av-line);
+    flex-shrink: 0;
+}
+.av-folio-masthead-meta {
+    font: 700 10.5px/1.2 var(--award-ceremony);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--av-muted);
+    white-space: nowrap;
+}
+.av-folio-masthead-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-shrink: 0;
+}
+.av-folio-total {
+    font: 700 11px/1.2 var(--award-ceremony);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--award-gold);
+    white-space: nowrap;
+}
+.av-folio-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--av-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--av-ink);
+    font: 600 11px/1 var(--award-ceremony);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    transition: border-color .22s var(--av-ease), color .22s var(--av-ease), background-color .22s var(--av-ease);
+}
+.av-folio-close svg { width: 16px; height: 16px; flex: none; transition: transform .28s var(--av-ease); }
+.av-folio-close:hover, .av-folio-close:focus-visible {
+    border-color: var(--award-brand);
+    color: var(--award-brand);
+}
+.av-folio-close:hover svg { transform: rotate(90deg); }
+
+/* Asymmetric Exhibition Grid */
+.av-folio-body {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(280px, 37%) minmax(0, 63%);
+}
+
+/* Left Altar / Sticky Stage */
+.av-folio-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(16px, 2.4vh, 28px);
+    padding: clamp(24px, 3.6vh, 44px) clamp(24px, 3vw, 48px) clamp(24px, 3.6vh, 44px) var(--av-page-gutter);
+    border-right: 1px solid var(--av-line);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.av-folio-identity { min-width: 0; }
+.av-folio-logo-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.av-folio-clearlogo {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 340px);
+    max-height: clamp(58px, 7.2vw, 96px);
+    object-fit: contain;
+    object-position: left center;
+}
+.av-folio-logo-wrap[data-logo-tier="emblem"] .av-folio-clearlogo { max-height: clamp(84px, 10vw, 128px); max-width: min(100%, 220px); }
+.av-folio-logo-wrap[data-logo-tier="stacked"] .av-folio-clearlogo { max-height: clamp(72px, 8.8vw, 112px); max-width: min(100%, 300px); }
+.av-folio-logo-wrap[data-logo-tier="wide"] .av-folio-clearlogo { max-height: clamp(46px, 5.4vw, 72px); max-width: min(100%, 380px); }
+html[data-color-scheme="light"] .av-folio-logo-wrap[data-logo-light="true"] .av-folio-clearlogo {
+    filter: brightness(0.14) contrast(1.15);
+}
+html[data-color-scheme="light"] .av-folio-logo-wrap[data-logo-light="false"] .av-folio-clearlogo {
+    filter: drop-shadow(0.75px 0 0 rgba(17, 19, 15, 0.72)) drop-shadow(-0.75px 0 0 rgba(17, 19, 15, 0.72)) drop-shadow(0 0.75px 0 rgba(17, 19, 15, 0.72)) drop-shadow(0 -0.75px 0 rgba(17, 19, 15, 0.72)) drop-shadow(0 4px 12px rgba(17, 19, 15, 0.18));
+}
+.av-folio-title-sub {
+    margin: 0;
+    font: 500 12px/1.4 var(--av-body);
+    color: var(--av-muted);
+    letter-spacing: .02em;
+}
+.av-folio-title-text {
+    margin: 0;
+    font: 600 clamp(28px, 2.8vw, 44px)/1.08 var(--award-display);
+    letter-spacing: -.04em;
+    font-feature-settings: "ss04" 1;
+    color: var(--av-ink);
+    text-wrap: balance;
+}
+.av-folio-anime-meta {
+    margin: 8px 0 0;
+    font: 500 11px/1.4 var(--av-body);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--av-muted);
+}
+
+.av-folio-visual-block {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+.av-folio-poster {
+    margin: 0;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--av-line);
+    background: var(--av-surface);
+}
+.av-folio-poster img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: clamp(160px, 31dvh, 300px);
+    object-fit: contain;
+}
+
+/* Live Curator Caption */
+.av-folio-spotlight {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 14px;
+    border-top: 1px solid var(--av-line);
+    min-width: 0;
+}
+.av-folio-spotlight-kicker {
+    font: 600 10px/1.3 var(--av-body);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--av-muted);
+}
+.av-folio-spotlight-kicker b { color: var(--award-brand); font-family: var(--award-ceremony); font-size: 9.5px; font-weight: 700; }
+.av-folio-spotlight strong {
+    font: 600 clamp(17px, 1.45vw, 22px)/1.2 var(--award-display);
+    letter-spacing: -.025em;
+    color: var(--av-ink);
+}
+.av-folio-spotlight > span:last-child {
+    font: italic 400 15.5px/1.4 var(--award-serif);
+    color: var(--award-link);
+}
+
+/* Edition Rail */
+.av-folio-years {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--av-line);
+}
+.av-folio-years-label {
+    font: 700 9.5px/1.2 var(--award-ceremony);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--av-muted);
+}
+.av-folio-years > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.av-folio-year-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--av-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--av-muted);
+    font: 700 11px/1 var(--award-ceremony);
+    letter-spacing: .1em;
+    transition: border-color .2s var(--av-ease), color .2s var(--av-ease), background-color .2s var(--av-ease);
+}
+.av-folio-year-btn small {
+    font: 500 11px/1 var(--av-body);
+    opacity: .75;
+}
+.av-folio-year-btn.is-active,
+.av-folio-year-btn:hover {
+    border-color: var(--award-gold);
+    color: var(--award-gold);
+    background: color-mix(in srgb, var(--award-gold) 8%, transparent);
+}
+
+/* Right Column: Scrollable Ceremony Ledger */
+.av-folio-ledger {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(24px, 4vh, 48px) var(--av-page-gutter) clamp(44px, 7vh, 80px) clamp(26px, 3.6vw, 56px);
+    scrollbar-width: thin;
+}
+.av-folio-edition + .av-folio-edition {
+    margin-top: clamp(44px, 6.5vh, 72px);
+}
+.av-folio-edition-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--av-line);
+}
+.av-folio-edition-id {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+}
+.av-folio-edition-id h3 {
+    margin: 0;
+    font: 700 clamp(24px, 2.5vw, 36px)/1 var(--award-ceremony);
+    letter-spacing: .04em;
+    color: var(--award-gold);
+}
+.av-folio-edition-id span {
+    font: 700 10px/1.2 var(--award-ceremony);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--av-muted);
+}
+.av-folio-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--av-ink);
+    font: 500 12px/1.2 var(--av-body);
+    letter-spacing: .04em;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--av-ink) 34%, transparent);
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+    transition: color .2s var(--av-ease), text-decoration-color .2s var(--av-ease);
+}
+.av-folio-source-arrow { display: inline-block; transition: transform .25s var(--av-ease); }
+.av-folio-source:hover, .av-folio-source:focus-visible {
+    color: var(--award-brand);
+    text-decoration-color: var(--award-brand);
+}
+.av-folio-source:hover .av-folio-source-arrow { transform: translate(2px, -2px); }
+
+/* Crown Jewel Centerpiece (Anime / Film of the Year & Global Impact) */
+.av-folio-crown {
+    position: relative;
+    margin: 26px 0 8px;
+    padding: clamp(24px, 3.6vh, 42px) clamp(16px, 2.5vw, 32px);
+    border-top: 1px solid color-mix(in srgb, var(--award-gold) 55%, var(--av-line));
+    border-bottom: 1px solid color-mix(in srgb, var(--award-gold) 55%, var(--av-line));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--award-gold) 7%, transparent), transparent);
+    text-align: center;
+    outline: none;
+    transition: background-color .28s var(--av-ease), border-color .28s var(--av-ease);
+}
+.av-folio-crown:is(:hover, :focus-visible) {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--award-gold) 12%, transparent), transparent);
+    border-color: var(--award-gold);
+}
+.av-folio-crown-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+    font: 700 10px/1.2 var(--award-ceremony);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--award-gold);
+}
+.av-folio-crown-kicker span:first-child { color: var(--award-brand); }
+.av-folio-crown-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2vw, 24px);
+}
+.av-folio-crown-stage h3 {
+    margin: 0;
+    font: 600 clamp(30px, 3.8vw, 56px)/1.04 var(--award-display);
+    letter-spacing: -.04em;
+    font-feature-settings: "ss04" 1;
+    color: var(--av-ink);
+    text-wrap: balance;
+}
+.av-folio-wreath {
+    width: clamp(40px, 4.4vw, 66px);
+    height: clamp(40px, 4.4vw, 66px);
+    flex: none;
+    background: var(--award-gold);
+    mask: url('/logos/award-laurel.svg') center/contain no-repeat;
+    transition: transform .55s cubic-bezier(.16,1,.3,1);
+}
+.av-folio-wreath--right { transform: scaleX(-1); }
+.av-folio-crown-credit {
+    margin: 14px 0 0;
+    font: italic 400 clamp(17px, 1.5vw, 22px)/1.4 var(--award-serif);
+    color: var(--award-link);
+}
+
+/* Architectural 4-Track Trophy Ledger */
+.av-folio-roll {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.av-folio-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1.1fr) minmax(0, 1fr) 26px;
+    align-items: baseline;
+    gap: 12px 22px;
+    padding: 20px 8px;
+    border-bottom: 1px solid var(--av-line);
+    transition: opacity .26s var(--av-ease), border-color .26s var(--av-ease), background-color .26s var(--av-ease);
+    outline: none;
+}
+.av-folio-row-num {
+    font: 700 11px/1 var(--award-ceremony);
+    letter-spacing: .1em;
+    color: var(--av-muted);
+    transition: color .24s var(--av-ease);
+}
+.av-folio-row-cat {
+    font: 600 clamp(17px, 1.55vw, 22px)/1.22 var(--award-display);
+    letter-spacing: -.025em;
+    color: var(--av-ink);
+    text-wrap: balance;
+}
+.av-folio-row-credit {
+    font: italic 400 clamp(15px, 1.25vw, 18px)/1.4 var(--award-serif);
+    color: var(--award-link);
+    text-wrap: pretty;
+}
+.av-folio-row-credit.is-editorial-note {
+    color: var(--av-muted);
+    opacity: .72;
+}
+.av-folio-row-mark {
+    width: 22px;
+    height: 22px;
+    align-self: center;
+    justify-self: end;
+    background: var(--award-gold);
+    mask: url('/logos/award-laurel.svg') center/contain no-repeat;
+    opacity: .36;
+    transform: scale(.86);
+    transition: opacity .26s var(--av-ease), transform .3s cubic-bezier(.16,1,.3,1);
+}
+
+/* Editorial Cross-Dimming & Active Highlight (pointer devices only) */
+@media (hover: hover) and (pointer: fine) {
+    .av-folio-roll:has(.av-folio-row:is(:hover, :focus-visible)) .av-folio-row:not(:is(:hover, :focus-visible)) {
+        opacity: .42;
+    }
+    .av-folio-row:is(:hover, :focus-visible) {
+        border-bottom-color: var(--award-gold);
+        background: color-mix(in srgb, var(--av-ink) 3%, transparent);
+    }
+    .av-folio-row:is(:hover, :focus-visible) .av-folio-row-num { color: var(--award-brand); }
+    .av-folio-row:is(:hover, :focus-visible) .av-folio-row-mark { opacity: 1; transform: scale(1.06); }
+}
+
+/* Entrance Curtain & Choreographed Reveal */
+#av-awards-panel.av-folio[open] {
+    animation: av-folio-curtain .48s cubic-bezier(.16,1,.3,1) both;
+}
+#av-awards-panel.av-folio[open] .av-folio-stage {
+    animation: av-folio-rise .52s cubic-bezier(.16,1,.3,1) .08s both;
+}
+#av-awards-panel.av-folio[open] .av-folio-edition {
+    animation: av-folio-rise .54s cubic-bezier(.16,1,.3,1) calc(.12s + var(--ed-i, 0) * 70ms) both;
+}
+#av-awards-panel.av-folio[open] .av-folio-wreath--left {
+    animation: av-wreath-left .65s cubic-bezier(.16,1,.3,1) .16s both;
+}
+#av-awards-panel.av-folio[open] .av-folio-wreath--right {
+    animation: av-wreath-right .65s cubic-bezier(.16,1,.3,1) .16s both;
+}
+
+@keyframes av-folio-curtain {
+    from { opacity: 0; clip-path: inset(100% 0 0 0); }
+    to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+@keyframes av-folio-rise {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes av-wreath-left {
+    from { opacity: 0; transform: rotate(-10deg) scale(.86); }
+    to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes av-wreath-right {
+    from { opacity: 0; transform: scaleX(-1) rotate(-10deg) scale(.86); }
+    to { opacity: 1; transform: scaleX(-1) rotate(0deg) scale(1); }
+}
+
+/* Tablet & Mobile Responsive Exhibition Layout */
+@media (max-width: 960px) {
+    .av-folio-backdrop-watermark { left: 0; }
+    .av-folio-watermark-svg { width: min(92vw, 680px); }
+    .av-folio-masthead-sep, .av-folio-masthead-meta { display: none; }
+    .av-folio-body {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        width: 100%;
+    }
+    .av-folio-stage {
+        min-width: 0;
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--av-line);
+        overflow: visible;
+        display: grid;
+        grid-template-columns: minmax(76px, 24%) minmax(0, 1fr);
+        align-items: start;
+        gap: 14px 18px;
+        padding: 20px var(--av-page-gutter);
+    }
+    .av-folio-identity { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
+    .av-folio-visual-block { display: contents; }
+    .av-folio-poster { grid-column: 1; grid-row: 1 / span 2; width: 100%; }
+    .av-folio-poster img { max-height: none; width: 100%; }
+    .av-folio-spotlight { grid-column: 2; grid-row: 2; padding-top: 10px; min-width: 0; }
+    .av-folio-years { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
+    .av-folio-ledger { min-width: 0; width: 100%; overflow: visible; padding: 24px var(--av-page-gutter) 44px; }
+}
+
+@media (max-width: 760px) {
     .av-awards-logo { width: clamp(186px,54vw,232px); }
     .av-awards-row { width: 100%; gap: 5px; }
-    .av-awards-row:has(.av-award:nth-child(3)) .av-award > span { min-width: min-content; max-width: 6em; min-height: 3.7em; display: flex; flex-direction: column; justify-content: space-between; }
+    .av-awards-row:has(.av-award:nth-child(3)) .av-award > span {
+        min-width: min-content;
+        max-width: 6em;
+        min-height: 3.7em;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
     .av-award { flex: 1; min-width: min-content; font-size: clamp(11.5px,3vw,14px); }
     .av-award::before,.av-award::after { width: clamp(20px,6.5vw,32px); margin: 0 -4px; }
-    #av-awards-panel { width: 100%; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; }
-    #av-awards-panel header, #av-awards-panel section, #av-awards-panel footer { padding: 16px 20px; }
-    #av-awards-panel ol { grid-template-columns: 1fr; }
+
+    .av-folio-masthead { padding: 14px var(--av-page-gutter); gap: 12px; }
+    .av-folio-wordmark { width: clamp(150px, 44vw, 210px); }
+    .av-folio-total { display: none; }
+    .av-folio-close span { display: none; }
+    .av-folio-close { padding: 0; justify-content: center; }
+
+    .av-folio-row {
+        grid-template-columns: 36px minmax(0, 1fr) 20px;
+        gap: 4px 12px;
+        padding: 16px 2px;
+    }
+    .av-folio-row-credit { grid-column: 2; }
+    .av-folio-row-mark { grid-column: 3; grid-row: 1 / span 2; }
+    .av-folio-crown-stage h3 { font-size: clamp(26px, 7.6vw, 38px); }
+    .av-folio-wreath { width: 34px; height: 34px; }
 }
-@media(prefers-reduced-motion:reduce) {
-    #av-awards-panel[open] { animation: none; }
-    .av-awards-link, .av-awards-link *, .av-awards-link ::after, .av-awards-link::before, .av-awards-link::after { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    #av-awards-panel.av-folio[open],
+    #av-awards-panel.av-folio[open] .av-folio-stage,
+    #av-awards-panel.av-folio[open] .av-folio-edition,
+    #av-awards-panel.av-folio[open] .av-folio-wreath--left,
+    #av-awards-panel.av-folio[open] .av-folio-wreath--right { animation: none; }
+    .av-awards-link, .av-awards-link *, .av-awards-link ::after, .av-awards-link::before, .av-awards-link::after,
+    .av-folio-row, .av-folio-row-mark, .av-folio-close, .av-folio-close svg, .av-folio-source, .av-folio-source-arrow { transition: none; }
 }

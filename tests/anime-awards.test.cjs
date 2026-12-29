@@ -46,3 +46,44 @@ test('All results for default titles link to a source and are unique by edition 
     }
     assert.equal(awardsFor({title:'Spy x Family',episodes:25}).length,awardsFor({title:'Spy x Family',episodes:12}).length+2);
 });
+
+test('Ceremony folio renders Crunchyroll Anime Awards wordmark, crown honors and safe DOM without inline handlers', () => {
+    const { renderAwards } = require('../frontend/site/awards');
+    const listeners = [];
+    const makeEl = () => {
+        const el = {
+            innerHTML: '',
+            hidden: false,
+            textContent: '',
+            dataset: {},
+            classList: { toggle() {} },
+            setAttribute() {},
+            replaceChildren() { el.innerHTML = ''; },
+            querySelector(sel) {
+                if (sel === 'dialog[open]') return null;
+                return makeEl();
+            },
+            querySelectorAll() { return []; },
+            addEventListener(type, fn) { listeners.push(type); },
+            showModal() {},
+            close() {},
+            closest() { return null; },
+        };
+        return el;
+    };
+    const host = makeEl();
+    renderAwards(host, {
+        id: 'a_1792902450694_03j4go',
+        title: 'Attack on Titan: The Final Season',
+        studio: 'MAPPA',
+        season: 'Inverno 2021',
+        coverUrl: 'covers/poster-aot-final.jpg',
+    });
+    assert.equal(host.hidden, false);
+    assert.match(host.innerHTML, /class="av-awards-logo"/);
+    assert.match(host.innerHTML, /class="av-folio-wordmark"/);
+    assert.match(host.innerHTML, /class="av-folio-crown"/);
+    assert.match(host.innerHTML, /class="av-award-overflow"[^>]*>\+1<\/span>/);
+    assert.doesNotMatch(host.innerHTML, /\bon[a-z]+\s*=/i);
+    assert.ok(listeners.includes('click'));
+});
