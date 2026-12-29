@@ -13,6 +13,7 @@ function getStudioDescription(name, animes) {
 }
 
 const STUDIO_LOGOS = {
+    'Orange': 'logos/orange.jpg',
     'Ufotable': 'logos/ufotable.png',
     'A-1 Pictures': 'logos/a_1_pictures.png',
     'Production I.G': 'logos/production_i_g.png',

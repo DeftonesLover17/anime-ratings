@@ -4875,6 +4875,7 @@ function renderAnimeDetailBody(anime) {
     
     const studioBadge = document.getElementById('detail-studio');
     if (studioBadge) projectUI.renderCredit(studioBadge, anime);
+    window.AnivoidUI.renderAwards(document.getElementById('av-awards'), anime);
 
     const maxEps = parseInt(anime.episodes) || 0;
 

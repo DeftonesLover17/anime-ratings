@@ -1,0 +1,36 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { awardsFor } = require('../frontend/catalog/anime-awards');
+const { resolveAnimeLogo } = require('../frontend/site/anime-logo-presentation');
+const { DEFAULT_ANIMES } = require('../frontend/catalog/default-animes');
+
+test('JJK highlights stay in editorial order, with separate editions and seasons', () => {
+    const second = awardsFor({ id:'a20_s2', title:'Jujutsu Kaisen' });
+    assert.deepEqual(second.slice(0,3).map(a=>a.label), ['Anime do Ano','Melhor Direção','Melhor Fotografia']);
+    assert.equal(second.filter(a=>a.year===2024).length,11);
+    assert.equal(second.filter(a=>a.year===2025).length,1);
+    assert.equal(awardsFor({title:'Jujutsu Kaisen 2nd Season'}).length,12);
+    assert.equal(awardsFor({id:'a20'})[0].year,2021);
+    assert.deepEqual(awardsFor({id:'a20_s3',title:'Jujutsu Kaisen'}),[]);
+    assert.deepEqual(awardsFor({title:'Jujutsu Kaisen Season 4'}),[]);
+});
+test('Mugen Train distinguishes TV, movie and ambiguous title', () => {
+    const title='Kimetsu no Yaiba: Mugen Ressha-hen';
+    assert.equal(awardsFor({title,episodes:'7'})[0].label,'Melhor Animação');
+    assert.equal(awardsFor({title,episodes:'1'})[0].label,'Melhor Filme');
+    assert.deepEqual(awardsFor({title}),[]);
+});
+test('Land of the Lustrous resolves by title and uses local transparent artwork', () => {
+    for (const title of ['Houseki no Kuni','宝石の国','Land of the Lustrous']) {
+        assert.equal(awardsFor({title})[0].category,'Melhor CGI');
+        assert.equal(resolveAnimeLogo({title}).url,'logos/animes/land-of-the-lustrous.png');
+    }
+});
+test('All results for default titles link to a source and are unique by edition and category', () => {
+    for (const anime of DEFAULT_ANIMES) {
+        const list=awardsFor(anime);
+        assert.equal(new Set(list.map(a=>a.year+a.category)).size,list.length);
+        for (const item of list) assert.match(item.source,/^https:\/\//);
+    }
+    assert.equal(awardsFor({title:'Spy x Family',episodes:25}).length,awardsFor({title:'Spy x Family',episodes:12}).length+2);
+});

@@ -1,5 +1,17 @@
 const ANIME_LOGO_CATALOG = [
     {
+        "slug": "land-of-the-lustrous",
+        "url": "logos/animes/land-of-the-lustrous.png",
+        "sourceUrls": [
+            "https://images.weserv.nl/?url=images.metahub.space%2Flogo%2Fmedium%2Ftt7790776%2Fimg&output=png&trim=10&w=520&h=210&fit=inside",
+            "https://images.metahub.space/logo/medium/tt7790776/img"
+        ],
+        "title": "Land of the Lustrous",
+        "aliases": ["Houseki no Kuni", "Houseki no Kuni (TV)", "宝石の国"],
+        "ids": [],
+        "width": 353, "height": 210, "ar": 1.681, "tier": "stacked", "lightTone": true
+    },
+    {
         "slug": "grotesqqque",
         "url": "logos/animes/grotesqqque.png",
         "sourceUrls": [

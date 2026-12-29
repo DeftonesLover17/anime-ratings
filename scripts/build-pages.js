@@ -51,6 +51,7 @@ async function build() {
         'frontend/account/design-update.css',
         'frontend/ratings/ratings.css',
         'frontend/ratings/episode-chart.css',
+        'frontend/site/awards.css',
         'frontend/community/community.css',
         'frontend/site/motion.css'
     ];

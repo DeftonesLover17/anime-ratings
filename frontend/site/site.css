@@ -1008,6 +1008,13 @@ html[data-color-scheme="light"] .av-app .av-hero-title.av-detail-title-has-logo[
 .av-app #detail-title { font: 600 clamp(44px,6.3vw,96px)/1.15 var(--av-display); letter-spacing: -.045em; text-wrap: balance; margin: 22px 0 18px; padding-bottom: 0.16em; overflow-wrap: anywhere; overflow: visible; color: var(--av-ink) !important; font-feature-settings: "ss04" 1; }
 .av-app #detail-title.av-detail-title-has-logo { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; margin: 16px 0 14px; padding: 0; line-height: 1; min-height: 0; }
 .av-app #detail-title.av-detail-title-has-logo .av-detail-title-logo { display: block; width: auto; height: auto; max-width: min(100%, 465px); max-height: clamp(68px, 6.4vw, 94px); object-fit: contain; object-position: left center; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.38)); }
+.av-app #detail-title.av-detail-title-has-logo[data-logo-tier] .av-detail-title-logo[src="logos/animes/land-of-the-lustrous.png"] {
+    width: min(100%, clamp(228px, 17vw, 320px));
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    padding: 3px;
+}
 .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="emblem"] .av-detail-title-logo { max-height: clamp(100px, 9.4vw, 132px); max-width: min(100%, 256px); }
 .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="stacked"] .av-detail-title-logo { max-height: clamp(86px, 8.2vw, 116px); max-width: min(100%, 385px); }
 .av-app #detail-title.av-detail-title-has-logo[data-logo-tier="stacked"] .av-detail-title-logo[src="logos/animes/arcane-season-2.png"] { max-height: clamp(130px, 12vw, 180px); max-width: min(100%, 600px); }

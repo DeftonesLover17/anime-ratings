@@ -15,6 +15,7 @@ const animeLogoPresentation = require('../site/anime-logo-presentation');
 const { getCatalogLogoField } = require('../catalog/logo-field');
 const { getStudioLogoField } = require('../catalog/studio-logo-field');
 const { bindCatalogSaveForm, getCatalogSaveForm } = require('../catalog/save-form');
+const { renderAwards } = require('../site/awards');
 const { createAnimeTitleRenderer } = require('../site/anime-title');
 const { initCatalogAutocomplete } = require('../catalog/autocomplete');
 const { DEFAULT_ANIMES } = require('../catalog/default-animes');
@@ -65,6 +66,7 @@ window.AnivoidUI = {
     studioMetadata,
     studioPresentation,
     animeLogoPresentation,
+    renderAwards,
     animeTitles: createAnimeTitleRenderer(),
     catalogLogoField: options => getCatalogLogoField(window.document, options),
     studioLogoField: options => getStudioLogoField(window.document, options),
