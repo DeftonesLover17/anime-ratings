@@ -1,4 +1,5 @@
 const { userResponse } = require('./policy');
+const { correctCatalogRecord } = require('../catalog-corrections');
 const { visibleNotification, compactNotifications } = require('../notifications');
 
 // Storage records may contain private or future metadata. Browser DTOs must
@@ -35,6 +36,7 @@ function commentResponse(value) {
         likes: texts(value?.likes), replies: list(value?.replies).map(reply => select(reply, ['id', 'friendId', 'friendName', 'reply', 'timestamp', 'editedAt', 'updatedAt'])) };
 }
 function animeResponse(value) {
+    if (value) value = correctCatalogRecord(value);
     return { ...select(value, ['id', 'title', 'japaneseTitle', 'synopsis', 'coverUrl', 'logoUrl', 'logoDisabled', 'studioLogoUrl', 'studio', 'status', 'season', 'episodes', 'mal_id', 'malId', 'kitsuId', 'type', 'year', 'createdAt', 'updatedAt']),
         genres: texts(value?.genres), ratings: Object.fromEntries(Object.entries(record(value?.ratings)).map(([id, rating]) => [id, rating === null ? null : ratingResponse(rating)])),
         comments: list(value?.comments).map(commentResponse) };

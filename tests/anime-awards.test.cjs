@@ -21,10 +21,22 @@ test('Mugen Train distinguishes TV, movie and ambiguous title', () => {
     assert.deepEqual(awardsFor({title}),[]);
 });
 test('Land of the Lustrous resolves by title and uses local transparent artwork', () => {
-    for (const title of ['Houseki no Kuni','宝石の国','Land of the Lustrous']) {
+    for (const title of ['Houseki no Kuni','宝石の国','Land of the Lustrous','Land of the Lustrous (TV)']) {
         assert.equal(awardsFor({title})[0].category,'Melhor CGI');
         assert.equal(resolveAnimeLogo({title}).url,'logos/animes/land-of-the-lustrous.png');
     }
+});
+test('Awards include localized voice acting and franchise honors without copying them to sequels', () => {
+    assert.deepEqual(awardsFor({title:'ERASED'}).map(a=>a.category),['Melhor Drama','Melhor Vilão']);
+    assert.equal(awardsFor({title:'サカモトデイズ'})[0].credit,'Tariq Obaid · Taro Sakamoto');
+    assert.deepEqual(awardsFor({title:'Sakamoto Days Part 2'}),[]);
+    assert.equal(awardsFor({title:'Chainsaw Man'}).find(a=>a.category.endsWith('Alemão')).credit,'Franziska Trunte · Power');
+    assert.deepEqual(awardsFor({id:'a8'}).map(a=>a.year),[2025,2021]);
+    assert.deepEqual(awardsFor({title:'Attack on Titan Season 2'}),[]);
+    const finalPart = awardsFor({title:'Attack on Titan: The Final Season Part 2'});
+    assert.equal(finalPart.length,6);
+    assert.ok(finalPart.every(a=>a.year===2023));
+    assert.deepEqual(finalPart.slice(0,3).map(a=>a.label),['Melhor Drama','Trilha Sonora','Melhor Abertura']);
 });
 test('All results for default titles link to a source and are unique by edition and category', () => {
     for (const anime of DEFAULT_ANIMES) {

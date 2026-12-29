@@ -3,6 +3,12 @@ const assert = require('node:assert/strict');
 const { studioForAnime, standardStudioName, kitsuStudio, isUnknownStudio } = require('../shared/studio-metadata');
 const { renderCredit } = require('../frontend/site/studios');
 
+test('100 METERS resolves production by English and Japanese title', () => {
+    for (const title of ['100 METERS', 'ひゃくえむ。', 'Hyakuemu.']) {
+        assert.equal(studioForAnime({title,studio:'Desconhecido'}),'Rock’n Roll Mountain');
+    }
+});
+
 test('Fool Night has the verified Sunrise and Shaft collaboration with both logo marks', () => {
     for (const anime of [{ title: 'Fool Night', studio: 'Desconhecido' }, { japaneseTitle: 'フールナイト' }]) {
         assert.equal(studioForAnime(anime), 'Sunrise × Shaft');

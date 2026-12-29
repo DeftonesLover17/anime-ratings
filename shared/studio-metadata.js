@@ -12,6 +12,9 @@ function titleKey(value) {
 // Exact title aliases only: a franchise can change studios between installments.
 // Confirmed by https://www.cyberpunk.net/en/edgerunners2 (Creators).
 const verifiedStudios = new Map([
+    ['100 METERS', 'Rock’n Roll Mountain'],
+    ['Hyakuemu.', 'Rock’n Roll Mountain'],
+    ['ひゃくえむ。', 'Rock’n Roll Mountain'],
     ['Arcane', 'Fortiche'],
     ['Arcane Season 2', 'Fortiche'],
     ['Blue Eye Samurai', 'Blue Spirit'],

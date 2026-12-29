@@ -29,6 +29,7 @@ npm start
 | `frontend/site/studio-presentation.js` | Logos, cores, descrições e validação de URLs usados na apresentação dos estúdios. |
 | `frontend/catalog/autocomplete.js` | Busca e preenchimento assistido de obras no formulário do catálogo; inicializada pela ponte da UI. |
 | `frontend/catalog/default-animes.js` | Catálogo inicial estático, separado da lógica de estado e de sincronização. |
+| `shared/catalog-corrections.js` | Ajustes de temporada e episódios na leitura do catálogo inicial e das respostas da API. Exige correspondência de ID, título e valor anterior. Preserva os espaços já avaliados de Infinity Castle e Wind Breaker 2. |
 | `frontend/catalog/anime-logos.js` | Dados estáticos das logos por obra e temporada; sem rede nem DOM. |
 | `frontend/catalog/logo-discovery.js` | Descoberta com identidade exata, prazo total, cancelamento por consumidor e cache limitado de sucessos/falhas. |
 | `frontend/catalog/logo-field.js` | Controle único da logo no formulário; invalidação de respostas antigas, edição manual e preferência por título em texto. |

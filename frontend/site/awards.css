@@ -14,14 +14,15 @@ html[data-color-scheme="light"] #av-awards {
 }
 @media (min-width: 1371px) {
     .av-detail-header:has(#av-awards:not([hidden])) {
-        grid-template-columns: 21.4% minmax(0,1fr) auto clamp(118px,10vw,190px);
+        /* Center the laurels in the space between the title art and the studio. */
+        grid-template-columns: 21.4% clamp(300px,17vw,385px) minmax(0,1fr) clamp(118px,10vw,190px);
         column-gap: clamp(24px,2.45vw,54px);
     }
     .av-detail-header:has(#av-awards:not([hidden])) #detail-studio { margin-top: 14px; }
-    #av-awards { margin-top: 24px; }
+    #av-awards { margin-top: 18px; }
 }
 @media (min-width: 1101px) and (max-width: 1370px) {
-    #av-awards { grid-column: 2/-1; grid-row: 2; justify-self: start; }
+    #av-awards { grid-column: 2/-1; grid-row: 2; }
     .av-detail-header:has(#av-awards:not([hidden])) { row-gap: 20px; grid-template-rows: auto auto 1fr; }
     .av-detail-header:has(#av-awards:not([hidden])) .av-detail-cover { grid-row: 1/span 3; }
     .av-detail-header:has(#av-awards:not([hidden])) .av-episode-chart-slot { grid-row: 3; }
@@ -45,7 +46,8 @@ html[data-color-scheme="light"] #av-awards {
     border-radius: 5px;
 }
 .av-awards-logo {
-    width: 174px;
+    width: clamp(232px,14vw,270px);
+    max-width: 100%;
     aspect-ratio: 270/35;
     background: currentColor;
     mask: url('/logos/anime-awards.webp') center/contain no-repeat;
@@ -135,10 +137,10 @@ html:has(#av-awards-panel[open]) { overflow: hidden; }
 #av-awards-panel small { display: block; color: var(--av-muted); font-size: 13px; margin-top: 3px; }
 @keyframes av-award-enter { from { opacity: 0; transform: translateY(9px); } }
 @media(max-width:760px) {
-    .av-awards-logo { width: 151px; }
+    .av-awards-logo { width: clamp(186px,54vw,232px); }
     .av-awards-row { width: 100%; gap: 5px; }
-    .av-awards-row:has(.av-award:nth-child(3)) .av-award > span { max-width: 6em; min-height: 3.7em; display: flex; flex-direction: column; justify-content: space-between; }
-    .av-award { flex: 1; font-size: clamp(11.5px,3vw,14px); }
+    .av-awards-row:has(.av-award:nth-child(3)) .av-award > span { min-width: min-content; max-width: 6em; min-height: 3.7em; display: flex; flex-direction: column; justify-content: space-between; }
+    .av-award { flex: 1; min-width: min-content; font-size: clamp(11.5px,3vw,14px); }
     .av-award::before,.av-award::after { width: clamp(20px,6.5vw,32px); margin: 0 -4px; }
     #av-awards-panel { width: 100%; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; }
     #av-awards-panel header, #av-awards-panel section, #av-awards-panel footer { padding: 16px 20px; }

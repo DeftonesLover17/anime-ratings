@@ -7,8 +7,8 @@ const ANIME_LOGO_CATALOG = [
             "https://images.metahub.space/logo/medium/tt7790776/img"
         ],
         "title": "Land of the Lustrous",
-        "aliases": ["Houseki no Kuni", "Houseki no Kuni (TV)", "宝石の国"],
-        "ids": [],
+        "aliases": ["Land of the Lustrous (TV)", "Houseki no Kuni", "Houseki no Kuni (TV)", "宝石の国"],
+        "ids": ["a_1798515205491_ew0ygn"],
         "width": 353, "height": 210, "ar": 1.681, "tier": "stacked", "lightTone": true
     },
     {

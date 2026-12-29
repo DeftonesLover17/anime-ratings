@@ -1,3 +1,5 @@
+const { correctCatalogRecord } = require('../../shared/catalog-corrections');
+
 const DEFAULT_ANIMES = [
     {
         id: 'a1',
@@ -867,6 +869,6 @@ const DEFAULT_ANIMES = [
         ratings: {},
         comments: []
     }
-];
+].map(correctCatalogRecord);
 
 module.exports = { DEFAULT_ANIMES };

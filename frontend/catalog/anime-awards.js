@@ -7,7 +7,7 @@ const sources = {
     2018: 'https://www.crunchyroll.com/it/news/latest/2018/2/25/la-notte-dei-crunchyroll-anime-awards-ecco-i-vincitori',
     2019: 'https://www.crunchyroll.com/pt-pt/news/latest/2019/2/16/crunchyroll-anime-awards-conhea-os-vencedores-de-cada-categoria',
     2020: 'https://www.crunchyroll.com/news/features/2020/2/15/winners-of-the-2020-anime-awards-updated-live',
-    2021: 'https://www.crunchyroll.com/es/news/announcements/2021/2/19/estos-son-los-ganadores-de-los-anime-awards-2021',
+    2021: 'https://www.crunchyroll.com/pt-br/news/latest/2021/2/19/perdeu-a-cerimnia-confira-todos-os-vencedores-do-anime-awards-2021',
     2022: 'https://www.crunchyroll.com/hi/news/latest/2022/2/9/meet-the-winners-of-this-years-anime-awards',
     2023: 'https://www.crunchyroll.com/news/latest/2023/3/3/anime-awards-2023-winners-anime-of-the-year',
     2024: 'https://www.crunchyroll.com/news/latest/2024/3/2/anime-awards-2024-winners-anime-of-the-year',
@@ -37,6 +37,8 @@ const wins = {
         [2023,'Melhor Dublagem em Italiano','Elisa Giorgio · Maki Zen’in'],
     ],
     'land-of-the-lustrous': [[2018,'Melhor CGI']],
+    'erased': [[2017,'Melhor Drama'],[2017,'Melhor Vilão','Gaku Yashiro']],
+    'sakamoto-days': [[2026,'Melhor Dublagem em Árabe','Tariq Obaid · Taro Sakamoto','Voz · Árabe']],
     'made-in-abyss': [[2018,'Anime do Ano'],[2018,'Melhor Trilha Sonora','Kevin Penkin','Trilha Sonora']],
     'your-name': [[2018,'Melhor Filme']],
     'violet-evergarden': [[2019,'Melhor Animação']],
@@ -67,7 +69,9 @@ const wins = {
     'solo-leveling-season-2': [[2026,'Melhor Animação'],[2026,'Melhor Ação']],
     'kaguya-sama-love-is-war': [[2020,'Melhor Comédia'],[2020,'Melhor Casal','Kaguya Shinomiya e Miyuki Shirogane'],[2020,'Melhor Encerramento','Chikatto Chika Chikaa · Konomi Kohara','Encerramento']],
     'vinland-saga': [[2020,'Melhor Drama']],
-    'attack-on-titan-season-3': [[2020,'Melhor Direção','Tetsuro Araki e Masashi Koizuka'],[2019,'Melhor Encerramento',null,'Encerramento']],
+    // The franchise honor appears once, on the original series.
+    'attack-on-titan': [[2025,'Prêmio de Impacto Global','Homenagem à franquia Attack on Titan','Impacto Global'],[2021,'Melhor Dublagem em Português Brasileiro','Lucas Almeida · Eren Jaeger','Voz · Português']],
+    'attack-on-titan-season-3': [[2020,'Melhor Direção','Tetsuro Araki e Masashi Koizuka'],[2019,'Melhor Encerramento','Akatsuki no Requiem · Linked Horizon','Encerramento']],
     'attack-on-titan-the-final-season': [[2022,'Anime do Ano'],[2022,'Melhor Antagonista','Eren Jaeger','Antagonista'],[2022,'Melhor Abertura','My War · Shinsei Kamattechan'],[2022,'Melhor Voz em Japonês','Yuki Kaji · Eren Jaeger']],
     'attack-on-titan-the-final-season-part-2': [
         [2023,'Melhor Drama'],[2023,'Melhor Trilha Sonora','Kohta Yamamoto e Hiroyuki Sawano','Trilha Sonora'],[2023,'Melhor Abertura','The Rumbling · SiM'],
@@ -82,7 +86,7 @@ const wins = {
         [2023,'Melhor Personagem Coadjuvante','Anya Forger'],[2023,'Personagem Mais Precioso','Anya Forger'],[2023,'Melhor Dublagem em Português Brasileiro','Nina Carvalho · Anya Forger'],
     ],
     'spy-x-family-part-2': [[2024,'Melhor Comédia'],[2024,'Personagem Mais Precioso','Anya Forger','Mais Precioso']],
-    'chainsaw-man': [[2024,'Melhor Série Nova',null,'Série Nova'],[2024,'Melhor Dublagem em Inglês','Ryan Colt Levy · Denji','Voz · Inglês'],[2024,'Melhor Dublagem em Espanhol Latino','Emilio Treviño · Denji','Voz · América Latina'],[2024,'Melhor Dublagem em Espanhol Europeu','Joel Gómez Jimenez · Denji'],[2024,'Melhor Dublagem em Italiano','Mosè Singh · Denji']],
+    'chainsaw-man': [[2024,'Melhor Série Nova',null,'Série Nova'],[2024,'Melhor Dublagem em Inglês','Ryan Colt Levy · Denji','Voz · Inglês'],[2024,'Melhor Dublagem em Espanhol Latino','Emilio Treviño · Denji','Voz · América Latina'],[2024,'Melhor Dublagem em Espanhol Europeu','Joel Gómez Jimenez · Denji'],[2024,'Melhor Dublagem em Italiano','Mosè Singh · Denji'],[2024,'Melhor Dublagem em Alemão','Franziska Trunte · Power']],
     'chainsaw-man-reze-arc': [[2026,'Melhor Música','IRIS OUT · Kenshi Yonezu'],[2026,'Melhor Dublagem em Italiano','Mosè Singh · Denji','Voz · Italiano']],
     'bocchi-the-rock': [[2024,'Melhor Slice of Life',null,'Slice of Life']],
     'oshi-no-ko': [[2024,'Melhor Música','Idol · YOASOBI']],
@@ -103,12 +107,17 @@ const wins = {
 };
 
 const titles = new Map();
-const ids = new Map();
+const ids = new Map([
+    ['a_1797135806398_58l2xs','erased'],
+    ['a_1793159321289_969tws','sakamoto-days'],
+]);
 for (const { slug, title, aliases, ids: catalogIds } of ANIME_LOGO_CATALOG) {
     for (const id of catalogIds) ids.set(id, slug);
     for (const name of [title, ...aliases]) titles.set(normalizeAnimeLogoKey(name), slug);
 }
 const additionalTitles = {
+    'erased': ['ERASED','Boku dake ga Inai Machi','僕だけがいない街'],
+    'sakamoto-days': ['Sakamoto Days','サカモトデイズ'],
     'gachiakuta': ['Gachiakuta'],
     'apothecary-diaries': ['The Apothecary Diaries','Kusuriya no Hitorigoto','Diários de uma Apotecária'],
     'apothecary-diaries-2': ['The Apothecary Diaries Season 2','Kusuriya no Hitorigoto 2nd Season','Diários de uma Apotecária 2ª Temporada'],
